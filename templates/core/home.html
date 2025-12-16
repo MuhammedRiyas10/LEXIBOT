@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="text-center mb-5">
+        <h1 class="display-4 mb-3">🤖 Welcome to LexiBot</h1>
+        <p class="lead">AI-Powered Legal Information & Document Generator</p>
+        <p class="text-muted">Bridging the Access-to-Justice Gap with Advanced AI Technology</p>
+    </div>
+    
+    <!-- Features -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 text-center p-4">
+                <div class="card-body">
+                    <h3 class="mb-3">🔍</h3>
+                    <h5 class="card-title">Query Analysis</h5>
+                    <p class="card-text">Ask legal questions and get AI-powered answers with document analysis.</p>
+                    <a href="{% url 'core:query' %}" class="btn btn-primary">Ask Now</a>
+
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 text-center p-4">
+                <div class="card-body">
+                    <h3 class="mb-3">📄</h3>
+                    <h5 class="card-title">Document Generation</h5>
+                    <p class="card-text">Generate legal documents like NDAs, Rental Agreements, and Legal Notices.</p>
+                    <a href="{% url 'core:generate_document' %}" class="btn btn-primary">Generate</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 text-center p-4">
+                <div class="card-body">
+                    <h3 class="mb-3">💡</h3>
+                    <h5 class="card-title">RAG Technology</h5>
+                    <p class="card-text">Retrieval-Augmented Generation for accurate, context-aware responses.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stats -->
+    <div class="row text-center mb-5">
+        <div class="col-md-4">
+            <h3 class="text-primary">{{ total_queries }}</h3>
+            <p class="text-muted">Queries Processed</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="text-primary">{{ total_documents }}</h3>
+            <p class="text-muted">Documents Generated</p>
+        </div>
+        <div class="col-md-4">
+            <h3 class="text-primary">3</h3>
+            <p class="text-muted">AI Agents</p>
+        </div>
+    </div>
+    
+    <!-- System Architecture -->
+    <div class="card bg-light">
+        <div class="card-body">
+            <h4 class="card-title mb-3">🏗️ System Architecture</h4>
+            <p><strong>Agent 1:</strong> Query Analyzer - Processes queries and extracts document information</p>
+            <p><strong>Agent 2:</strong> Processor - Deep analysis with RAG and LLM reasoning</p>
+            <p><strong>Agent 3:</strong> Formator - Generates formatted legal documents</p>
+            <p class="mb-0"><strong>Tech Stack:</strong> Django, LangChain, Google Gemini 2.0 Flash, Chroma Vector DB</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

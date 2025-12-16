@@ -1,0 +1,39 @@
+NON-DISCLOSURE AGREEMENT - BEST PRACTICES
+
+A Non-Disclosure Agreement (NDA) is a legal contract that establishes confidentiality between parties. Key elements include:
+
+1. DEFINITION OF CONFIDENTIAL INFORMATION
+- Must clearly define what constitutes confidential information
+- Include both tangible and intangible information
+- Specify exclusions (publicly available information, independently developed)
+
+2. OBLIGATIONS OF RECEIVING PARTY
+- Must not disclose confidential information to third parties
+- Use information only for specified purposes
+- Take reasonable measures to protect confidentiality
+- Standard of care: same level as protecting own confidential information
+
+3. TIME PERIOD
+- Typical duration: 2-5 years from disclosure date
+- Can extend indefinitely for trade secrets
+- Clear start and end dates must be specified
+
+4. PERMITTED DISCLOSURES
+- Legal requirements (court orders, subpoenas)
+- Prior written consent from disclosing party
+- Disclosure to employees/consultants on need-to-know basis with same obligations
+
+5. RETURN OF MATERIALS
+- Upon termination or request, all materials must be returned or destroyed
+- Certification of destruction may be required
+
+6. LEGAL CONSIDERATIONS IN INDIA
+- Governed by Indian Contract Act, 1872
+- Enforceable under Section 27 (restraint of trade exceptions)
+- Courts enforce reasonable NDAs that protect legitimate business interests
+- Stamp duty requirements vary by state
+
+7. REMEDIES
+- Injunctive relief for breach
+- Monetary damages for actual losses
+- May include liquidated damages clause

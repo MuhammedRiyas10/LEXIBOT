@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}My Documents - LexiBot{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <h2 class="mb-4">📁 My Documents</h2>
+    
+    <h4 class="mb-3">Generated Documents</h4>
+    <div class="table-responsive mb-5">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in generated_documents %}
+                <tr>
+                    <td>{{ doc.title }}</td>
+                    <td><span class="badge bg-info">{{ doc.get_template_type_display }}</span></td>
+                    <td>{{ doc.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <a href="{% url 'documents:detail' doc.id %}" class="btn btn-sm btn-primary">View</a>
+                        <a href="{% url 'documents:download' doc.id %}" class="btn btn-sm btn-success">Download</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">No documents generated yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <h4 class="mb-3">Uploaded Documents</h4>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Filename</th>
+                    <th>Type</th>
+                    <th>Size</th>
+                    <th>Uploaded</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in documents %}
+                <tr>
+                    <td>{{ doc.original_filename }}</td>
+                    <td><span class="badge bg-secondary">{{ doc.document_type }}</span></td>
+                    <td>{{ doc.file_size|filesizeformat }}</td>
+                    <td>{{ doc.uploaded_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">No documents uploaded yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

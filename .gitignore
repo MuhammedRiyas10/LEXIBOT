@@ -1,0 +1,53 @@
+# Python
+*.py[cod]
+*$py.class
+*.so
+__pycache__/
+*.pyc
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/media
+/staticfiles
+*.pot
+local_settings.py
+
+# Environment variables
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Migrations (optional - you can keep initial migrations)
+*/migrations/__pycache__/
+*/migrations/*.pyc
+
+# Vector store
+vector_store/
+*.index
+*.pkl
+
+# Uploads
+media/uploads/
+media/generated/
+
+# Cache
+.cache/
+*.cache

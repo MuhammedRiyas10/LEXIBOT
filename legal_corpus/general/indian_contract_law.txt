@@ -1,0 +1,65 @@
+INDIAN CONTRACT LAW - KEY PROVISIONS
+
+The Indian Contract Act, 1872 governs contracts in India. Essential concepts:
+
+1. ESSENTIALS OF A VALID CONTRACT
+- Offer and Acceptance (Sections 2(a) and 2(b))
+- Intention to create legal relations
+- Lawful consideration (Section 2(d))
+- Capacity of parties (Section 11)
+- Free consent (Section 13)
+- Lawful object (Section 23)
+- Not expressly declared void
+
+2. FREE CONSENT (Section 14)
+Consent must be free from:
+- Coercion (Section 15)
+- Undue influence (Section 16)
+- Fraud (Section 17)
+- Misrepresentation (Section 18)
+- Mistake (Sections 20-22)
+
+3. CONSIDERATION
+- Must be lawful
+- Can be past, present, or future
+- Need not be adequate but must exist
+- Exception: Natural love and affection, time-barred debt, agency
+
+4. CAPACITY TO CONTRACT (Section 11)
+Competent parties:
+- Age of majority (18 years, 21 if guardian appointed)
+- Sound mind
+- Not disqualified by law
+
+5. PERFORMANCE OF CONTRACTS
+- By parties themselves (Section 40)
+- Time and place of performance (Sections 46-50)
+- Reciprocal promises (Section 51-54)
+
+6. BREACH OF CONTRACT
+- Actual breach: Failure to perform on due date
+- Anticipatory breach: Repudiation before performance due
+- Remedies: Damages, specific performance, injunction, quantum meruit
+
+7. DISCHARGE OF CONTRACT
+- Performance (Section 37)
+- Agreement (Sections 62-67)
+- Impossibility (Section 56)
+- Breach (Sections 39, 75)
+- Operation of law
+
+8. STAMP DUTY REQUIREMENTS
+- Varies by state
+- Agreements on stamp paper or e-stamping
+- Unstamped documents not admissible as evidence
+- Can be impounded and stamped with penalty
+
+9. ELECTRONIC CONTRACTS
+- Information Technology Act, 2000 recognizes electronic contracts
+- Digital signatures have legal validity
+- Email communications can form binding contracts
+
+10. IMPORTANT CASE LAWS
+- Carlill v Carbolic Smoke Ball Co: Unilateral contracts
+- Hadley v Baxendale: Remoteness of damages
+- Mohori Bibee v Dharmodas Ghose: Minor's agreements void

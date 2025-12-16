@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ document.document_type }} - Document Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-file-earmark-text"></i> {{ document.get_document_type_display }}</h2>
+            <p class="text-muted">Generated on {{ document.created_at|date:"F d, Y at h:i A" }}</p>
+        </div>
+        <div>
+            <a href="{% url 'documents:download' document.id %}" class="btn btn-success">
+                <i class="bi bi-download"></i> Download Document
+            </a>
+            <a href="{% url 'documents:list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Document Content -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Document Content</h5>
+        </div>
+        <div class="card-body">
+            <div style="white-space: pre-wrap; font-family: 'Courier New', monospace; background: #f8f9fa; padding: 20px; border-radius: 5px;">
+{{ document.content }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Metadata -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Query Information</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Original Query:</strong></p>
+                    <p class="text-muted">{{ document.query.query_text }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Document Metadata</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Type:</strong> {{ document.get_document_type_display }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-success">Generated</span>
+                    </p>
+                    <p><strong>Created:</strong> {{ document.created_at|date:"F d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

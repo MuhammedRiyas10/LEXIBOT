@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Generate Document - LexiBot{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <h2 class="mb-4"><i class="bi bi-file-earmark-plus"></i> Generate Legal Document</h2>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="document_type" class="form-label">Document Type</label>
+                    <select class="form-select" id="document_type" name="document_type" required>
+                        <option value="NDA">Non-Disclosure Agreement (NDA)</option>
+                        <option value="RENTAL">Rental Agreement</option>
+                        <option value="LEGAL_NOTICE">Legal Notice</option>
+                        <option value="CUSTOM">Custom Document</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="requirements" class="form-label">Document Requirements</label>
+                    <textarea 
+                        class="form-control" 
+                        id="requirements" 
+                        name="requirements" 
+                        rows="8" 
+                        required
+                        placeholder="Enter detailed requirements for the document...
+
+Example for NDA:
+NDA between Tech Innovations Pvt Ltd (Bangalore) and Digital Solutions Inc (Mumbai) for sharing AI algorithms and source code for joint development project. Duration: 3 years. Include clauses for confidentiality, non-disclosure, return of materials, and dispute resolution."
+                    ></textarea>
+                    <small class="form-text text-muted">
+                        Provide as much detail as possible: parties involved, addresses, purpose, key terms, duration, etc.
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="bi bi-file-earmark-check"></i> Generate Document with AI
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Document Type Examples -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="bi bi-shield-lock"></i> NDA Example</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted">
+                        "Create NDA between Tech Innovations Pvt Ltd, Bangalore and Digital Solutions Inc, Mumbai 
+                        for sharing AI algorithms. Duration: 3 years. Include confidentiality, non-disclosure, 
+                        return of materials, and Indian law clauses."
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="bi bi-house"></i> Rental Example</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted">
+                        "Rental agreement for 2BHK flat in Pune. Landlord: Rajesh Kumar, Flat 302. 
+                        Tenant: Priya Sharma. Rent: ₹25,000/month. Security: ₹75,000. 
+                        Duration: 11 months. Include maintenance and utility clauses."
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="bi bi-envelope-exclamation"></i> Legal Notice Example</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted">
+                        "Legal notice from ABC Pvt Ltd, Delhi to XYZ Enterprises, Noida for non-payment 
+                        of ₹5,00,000 for software services in June 2024. Demand payment within 15 days."
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="card mt-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="bi bi-info-circle"></i> How It Works</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 text-center mb-3">
+                    <div class="mb-2">
+                        <i class="bi bi-1-circle-fill text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h6>Agent 1: Analyzer</h6>
+                    <p class="small text-muted">Analyzes your requirements</p>
+                </div>
+                <div class="col-md-3 text-center mb-3">
+                    <div class="mb-2">
+                        <i class="bi bi-2-circle-fill text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h6>Agent 2: Processor</h6>
+                    <p class="small text-muted">Retrieves legal best practices (RAG)</p>
+                </div>
+                <div class="col-md-3 text-center mb-3">
+                    <div class="mb-2">
+                        <i class="bi bi-3-circle-fill text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h6>Agent 3: Formator</h6>
+                    <p class="small text-muted">Generates formatted document</p>
+                </div>
+                <div class="col-md-3 text-center mb-3">
+                    <div class="mb-2">
+                        <i class="bi bi-download text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h6>Download</h6>
+                    <p class="small text-muted">Get your legal document</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
