@@ -4,85 +4,144 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}LexiBot - AI Legal Assistant{% endblock %}</title>
-    
+
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
     <!-- Custom CSS -->
     <style>
         :root {
-            --primary-color: #1a3a52;
-            --secondary-color: #2c5f7c;
-            --accent-color: #d4af37;
+            --primary-color: #0b1722;      /* deep navy */
+            --secondary-color: #15293a;    /* dark slate */
+            --accent-color: #d4af37;       /* gold */
+            --accent-soft: #f4e6b3;
             --text-light: #e8f1f5;
         }
-        
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            background: radial-gradient(circle at top, #1e3b57 0%, #050912 60%, #020308 100%);
             min-height: 100vh;
+            color: #111827;
         }
-        
+
         .navbar {
-            background: rgba(26, 58, 82, 0.95) !important;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            background: linear-gradient(90deg, #050912, #0b1722, #15293a) !important;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 4px 18px rgba(0,0,0,0.6);
         }
-        
+
         .navbar-brand {
-            font-size: 1.5rem;
-            font-weight: bold;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
             color: var(--accent-color) !important;
         }
-        
-        .content-wrapper {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            margin: 30px auto;
+
+        .navbar-brand i {
+            margin-right: 6px;
+        }
+
+        .nav-link {
+            color: var(--text-light) !important;
+            font-weight: 500;
+            margin-left: 0.75rem;
+            border-radius: 999px;
+            padding-inline: 1rem !important;
+        }
+
+        .nav-link:hover,
+        .nav-link:focus {
+            background-color: rgba(212, 175, 55, 0.15);
+            color: var(--accent-color) !important;
+        }
+
+        .content-shell {
             max-width: 1200px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            margin: 2.5rem auto 3.5rem;
+            padding-inline: 1rem;
         }
-        
+
+        .content-wrapper {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 28px 24px 32px;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+            border: 1px solid rgba(15, 23, 42, 0.2);
+        }
+
+        .content-header {
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .content-title {
+            font-size: 1.5rem;
+            font-weight: 650;
+            color: #111827;
+        }
+
+        .content-subtitle {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
         .btn-primary {
-            background: var(--secondary-color);
-            border: none;
-            padding: 10px 30px;
-            border-radius: 8px;
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #111827;
+            font-weight: 600;
+            border-radius: 999px;
+            padding: 0.55rem 1.5rem;
         }
-        
+
         .btn-primary:hover {
-            background: var(--primary-color);
-            transform: translateY(-2px);
-            transition: all 0.3s;
+            background: #f1d67a;
+            border-color: #f1d67a;
+            color: #111827;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.25);
         }
-        
+
+        .btn-outline-light {
+            border-radius: 999px;
+        }
+
         .alert {
-            border-radius: 10px;
+            border-radius: 12px;
+            border-width: 0;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
         }
-        
+
         footer {
-            background: rgba(26, 58, 82, 0.95);
+            background: #050912;
             color: var(--text-light);
-            padding: 20px 0;
-            margin-top: 50px;
+            padding: 18px 0;
+            border-top: 1px solid rgba(31, 41, 55, 0.9);
+        }
+
+        footer small {
+            color: #9ca3af;
         }
     </style>
-    
+
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container-fluid">
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid px-4">
         <a class="navbar-brand" href="{% url 'core:home' %}">
-            <i class="bi bi-robot"></i> LexiBot
+            <i class="bi bi-balance-scale"></i> LexiBot
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'core:home' %}">Home</a>
                 </li>
@@ -95,40 +154,42 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'documents:list' %}">My Documents</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
+                <li class="nav-item ms-lg-2">
+                    <a class="nav-link btn btn-outline-light btn-sm px-3" href="{% url 'admin:index' %}">
+                        <i class="bi bi-shield-lock"></i> Admin
+                    </a>
                 </li>
             </ul>
         </div>
     </div>
 </nav>
 
-    <!-- Messages -->
-    <div class="container mt-3">
-        {% if messages %}
+<!-- Messages + content shell -->
+<div class="content-shell">
+    {% if messages %}
+        <div class="mb-3">
             {% for message in messages %}
                 <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
                     {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             {% endfor %}
-        {% endif %}
-    </div>
-    
-    <!-- Main Content -->
-    {% block content %}{% endblock %}
-    
-    <!-- Footer -->
-    <footer class="text-center">
-        <div class="container">
-            <p class="mb-0">&copy; 2025 LexiBot - AI-Powered Legal Assistant | Final Year Project</p>
-            <small>Powered by Google Gemini 2.0 Flash & LangChain</small>
         </div>
-    </footer>
-    
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    {% block extra_js %}{% endblock %}
+    {% endif %}
+
+    <div class="content-wrapper">
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<footer class="text-center">
+    <div class="container">
+        <p class="mb-1">&copy; 2025 LexiBot - AI-Powered Legal Assistant | Final Year Project</p>
+        <small>Powered by Google Gemini 2.0 Flash &amp; LangChain</small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -3,105 +3,133 @@
 {% block title %}Ask Query - LexiBot{% endblock %}
 
 {% block content %}
-<div class="content-wrapper">
-    <h2 class="mb-4"><i class="bi bi-question-circle"></i> Ask Your Legal Query</h2>
-
-    <div class="card">
-        <div class="card-body">
-            <form method="post" enctype="multipart/form-data">
-                {% csrf_token %}
-                
-                <div class="mb-3">
-                    <label for="query_text" class="form-label">Your Query</label>
-                    <textarea 
-                        class="form-control" 
-                        id="query_text" 
-                        name="query_text" 
-                        rows="5" 
-                        required
-                        placeholder="Example: What are the essential clauses in a Non-Disclosure Agreement under Indian law?"
-                    ></textarea>
-                    <small class="form-text text-muted">
-                        Ask any legal question or request document analysis
-                    </small>
-                </div>
-
-                <div class="mb-3">
-                    <label for="document" class="form-label">Upload Document (Optional)</label>
-                    <input 
-                        class="form-control" 
-                        type="file" 
-                        id="document" 
-                        name="document"
-                        accept=".pdf,.txt,.jpg,.jpeg,.png"
-                    >
-                    <small class="form-text text-muted">
-                        Upload PDF, TXT, or Image for analysis
-                    </small>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-lg">
-                    <i class="bi bi-cpu"></i> Process Query with AI Agents
-                </button>
-            </form>
-        </div>
+<div class="content-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="content-title mb-1">
+            <i class="bi bi-question-circle me-2 text-warning"></i>
+            Ask Your Legal Query
+        </h2>
+        <p class="content-subtitle mb-0">
+            Type your question in simple Indian English. LexiBot will analyse it with multi‑agent AI and give a clear answer.
+        </p>
     </div>
+</div>
 
-    <!-- Instructions -->
-    <div class="row mt-4">
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-1-circle-fill text-primary" style="font-size: 2rem;"></i>
-                    <h5 class="mt-3">Enter Your Query</h5>
-                    <p class="text-muted">Ask any legal question related to Indian law</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-2-circle-fill text-success" style="font-size: 2rem;"></i>
-                    <h5 class="mt-3">Upload Document (Optional)</h5>
-                    <p class="text-muted">Add PDF, text, or image for analysis</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-3-circle-fill text-info" style="font-size: 2rem;"></i>
-                    <h5 class="mt-3">Get AI Response</h5>
-                    <p class="text-muted">3 AI agents analyze and generate response</p>
-                </div>
+<div class="row g-4">
+    <!-- Main form -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="query_text" class="form-label fw-semibold">
+                            Your Query
+                        </label>
+                        <textarea
+                            class="form-control"
+                            id="query_text"
+                            name="query_text"
+                            rows="6"
+                            required
+                            placeholder="Example: What are the essential clauses in a Non‑Disclosure Agreement under Indian law?"
+                            style="border-radius: 12px; border-color: #d1d5db;"
+                        ></textarea>
+                        <small class="text-muted">
+                            Ask about NDAs, rental agreements, legal notices, contract clauses, or general rights under Indian law.
+                        </small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="document" class="form-label fw-semibold">
+                            Upload Document <span class="text-muted">(optional)</span>
+                        </label>
+                        <input
+                            class="form-control"
+                            type="file"
+                            id="document"
+                            name="document"
+                            accept=".pdf,.txt,.jpg,.jpeg,.png"
+                            style="border-radius: 12px; border-color: #d1d5db;"
+                        >
+                        <small class="text-muted">
+                            Attach a contract, notice, or any legal document for clause‑by‑clause explanation.
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-cpu me-1"></i>
+                        Process Query with AI Agents
+                    </button>
+                </form>
             </div>
         </div>
     </div>
 
-    <!-- Example Queries -->
-    <div class="card mt-4">
-        <div class="card-header bg-light">
-            <h5 class="mb-0">💡 Example Queries</h5>
+    <!-- Side panel: steps + examples -->
+    <div class="col-lg-4">
+        <div class="card border-0 mb-3 shadow-sm">
+            <div class="card-body p-4">
+                <h6 class="text-uppercase text-muted fw-semibold mb-3" style="letter-spacing: .08em;">
+                    How it works
+                </h6>
+                <div class="d-flex mb-3">
+                    <div class="me-3 text-warning">
+                        <i class="bi bi-1-circle-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="fw-semibold">Enter your query</div>
+                        <small class="text-muted">Describe your legal doubt in normal, simple English.</small>
+                    </div>
+                </div>
+                <div class="d-flex mb-3">
+                    <div class="me-3 text-info">
+                        <i class="bi bi-2-circle-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="fw-semibold">Add document (optional)</div>
+                        <small class="text-muted">Upload agreements, notices, or contracts for deeper analysis.</small>
+                    </div>
+                </div>
+                <div class="d-flex">
+                    <div class="me-3 text-success">
+                        <i class="bi bi-3-circle-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="fw-semibold">Get AI‑generated answer</div>
+                        <small class="text-muted">Three agents analyse, research, and format a clear legal explanation.</small>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="card-body">
-            <ul class="list-unstyled mb-0">
-                <li class="mb-2">
-                    <i class="bi bi-chevron-right text-primary"></i>
-                    What are the key clauses in a Non-Disclosure Agreement for India?
-                </li>
-                <li class="mb-2">
-                    <i class="bi bi-chevron-right text-primary"></i>
-                    How to create a rental agreement for residential property in Maharashtra?
-                </li>
-                <li class="mb-2">
-                    <i class="bi bi-chevron-right text-primary"></i>
-                    What should be included in a legal notice for breach of contract?
-                </li>
-                <li class="mb-2">
-                    <i class="bi bi-chevron-right text-primary"></i>
-                    What are the essentials of a valid contract under Indian Contract Act?
-                </li>
-            </ul>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h6 class="mb-0 fw-semibold">
+                    <span class="text-warning me-1">★</span> Example queries
+                </h6>
+            </div>
+            <div class="card-body pt-3 pb-3">
+                <ul class="list-unstyled mb-0 small">
+                    <li class="mb-2">
+                        <i class="bi bi-chevron-right text-warning me-1"></i>
+                        What are the key clauses in an NDA for an Indian startup?
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-chevron-right text-warning me-1"></i>
+                        How to create a rental agreement for a 2BHK house in Coimbatore?
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-chevron-right text-warning me-1"></i>
+                        What should I include in a legal notice for non‑payment of dues?
+                    </li>
+                    <li>
+                        <i class="bi bi-chevron-right text-warning me-1"></i>
+                        What are the essentials of a valid contract under the Indian Contract Act?
+                    </li>
+                </ul>
+            </div>
         </div>
     </div>
 </div>

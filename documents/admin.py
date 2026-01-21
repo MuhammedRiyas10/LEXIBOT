@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Document, Query, AgentExecution, GeneratedDocument
+from .models import Document,GeneratedDocument
 
 @admin.register(Document)
 class DocumentAdmin(admin.ModelAdmin):
@@ -18,34 +18,34 @@ class DocumentAdmin(admin.ModelAdmin):
     )
 
 
-@admin.register(Query)
-class QueryAdmin(admin.ModelAdmin):
-    list_display = ['query_text_short', 'user', 'document', 'created_at']
-    list_filter = ['created_at']
-    search_fields = ['query_text', 'user__username']
-    readonly_fields = ['id', 'created_at']
+# @admin.register(Query)
+# class QueryAdmin(admin.ModelAdmin):
+#     list_display = ['query_text_short', 'user', 'document', 'created_at']
+#     list_filter = ['created_at']
+#     search_fields = ['query_text', 'user__username']
+#     readonly_fields = ['id', 'created_at']
     
-    def query_text_short(self, obj):
-        return obj.query_text[:50] + '...' if len(obj.query_text) > 50 else obj.query_text
-    query_text_short.short_description = 'Query'
+#     def query_text_short(self, obj):
+#         return obj.query_text[:50] + '...' if len(obj.query_text) > 50 else obj.query_text
+#     query_text_short.short_description = 'Query'
 
 
-@admin.register(AgentExecution)
-class AgentExecutionAdmin(admin.ModelAdmin):
-    list_display = ['agent_type', 'status', 'execution_time', 'created_at']
-    list_filter = ['agent_type', 'status', 'created_at']
-    search_fields = ['query__query_text']
-    readonly_fields = ['id', 'created_at']
+# @admin.register(AgentExecution)
+# class AgentExecutionAdmin(admin.ModelAdmin):
+#     list_display = ['agent_type', 'status', 'execution_time', 'created_at']
+#     list_filter = ['agent_type', 'status', 'created_at']
+#     search_fields = ['query__query_text']
+#     readonly_fields = ['id', 'created_at']
     
-    fieldsets = (
-        ('Execution Info', {
-            'fields': ('id', 'query', 'agent_type', 'status', 'execution_time', 'created_at')
-        }),
-        ('Data', {
-            'fields': ('input_data', 'output_data', 'error_message'),
-            'classes': ('collapse',)
-        }),
-    )
+#     fieldsets = (
+#         ('Execution Info', {
+#             'fields': ('id', 'query', 'agent_type', 'status', 'execution_time', 'created_at')
+#         }),
+#         ('Data', {
+#             'fields': ('input_data', 'output_data', 'error_message'),
+#             'classes': ('collapse',)
+#         }),
+#     )
 
 
 @admin.register(GeneratedDocument)

@@ -5,7 +5,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.http import JsonResponse
 from django.utils import timezone
-from documents.models import Query, AgentExecution, GeneratedDocument  # Fixed import
+from .models import Query, AgentExecution          # ← from core.models
+from documents.models import GeneratedDocument
 from agents.orchestrator import AgentOrchestrator
 from services.rag_service import RAGService
 from django.conf import settings
@@ -31,60 +32,76 @@ def query_view(request):
     if request.method == 'POST':
         query_text = request.POST.get('query_text', '').strip()
         uploaded_file = request.FILES.get('document')
-        
+
         if not query_text:
             messages.error(request, 'Please enter a query.')
             return render(request, 'core/query.html')
-        
+
         try:
-            # Create Query object
+            # 1) create Query row – note status
             query = Query.objects.create(
-                query_text=query_text
+                query_text=query_text,
+                status='PROCESSING'
             )
-            
-            # Handle file upload if needed
-            # (You can enhance this later to create Document objects)
-            
-            # Initialize orchestrator
+
+            # 2) prepare input for orchestrator
             orchestrator = AgentOrchestrator()
-            
-            # Prepare input data
             input_data = {
                 'query': query_text,
-                'query_id': str(query.id)  # Convert UUID to string
+                'query_id': str(query.id)
             }
-            
             if uploaded_file:
                 input_data['document'] = uploaded_file
-            
-            # Execute agents
+
+            # 3) call orchestrator
             logger.info(f"Processing query {query.id}: {query_text[:50]}...")
             result = orchestrator.process_query(input_data)
-            
-            # Update query status (add a status field to Query model if needed)
-            # For now, just log success
-            logger.info(f"Query {query.id} processed successfully")
-            
+
+            # 4) log full result so you can see its structure in terminal
+            logger.info(f"Orchestrator result for query {query.id}: {result}")
+
+            # 5) save final answer into Query.response
+            #    (try common keys; if none, fall back to string(result))
+            agent2 = result.get('agent2_result', {}) or {}
+            final_answer = (
+                agent2.get('processed_content')
+                or agent2.get('llm_response')
+                or result.get('processed_content')
+                or result.get('llm_response')
+                or result.get('answer')
+                or str(result)
+            )
+
+            query.response = final_answer
+            query.status = 'COMPLETED'
+            query.save()
+
             messages.success(request, 'Query processed successfully!')
             return redirect('core:query_results', query_id=query.id)
-            
+
         except Exception as e:
             logger.error(f"Query processing error: {str(e)}")
+            # mark this query as failed if it was created
+            try:
+                query.status = 'FAILED'
+                query.save(update_fields=['status'])
+            except Exception:
+                pass
             messages.error(request, f'Error processing query: {str(e)}')
             return render(request, 'core/query.html')
-    
+
     return render(request, 'core/query.html')
+
 
 
 def query_results(request, query_id):
     """Display query results"""
     query = get_object_or_404(Query, id=query_id)
-    
-    # Get agent executions for this query
+
     agent_executions = AgentExecution.objects.filter(
         query=query
-    ).order_by('created_at')
-    
+    ).order_by('executed_at')   # field name from your model
+
     context = {
         'query': query,
         'agent_executions': agent_executions,
@@ -97,54 +114,54 @@ def generate_document_view(request):
     if request.method == 'POST':
         document_type = request.POST.get('document_type', 'CUSTOM')
         requirements = request.POST.get('requirements', '').strip()
-        
+
         if not requirements:
             messages.error(request, 'Please provide document requirements.')
             return render(request, 'core/generate_document.html')
-        
+
         try:
-            # Create Query for document generation
             query = Query.objects.create(
-                query_text=f"Generate {document_type}: {requirements}"
+                query_text=f"Generate {document_type}: {requirements}",
+                status='PROCESSING'
             )
-            
-            # Initialize orchestrator
+
             orchestrator = AgentOrchestrator()
-            
-            # Prepare input for document generation
+
             input_data = {
                 'query': requirements,
-                'query_id': str(query.id),  # Convert UUID to string
+                'query_id': str(query.id),
                 'document_type': document_type,
                 'generate_document': True
             }
-            
-            # Execute agents with document generation
+
             logger.info(f"Generating document type: {document_type}")
             result = orchestrator.generate_document(input_data)
-            
+
             if result.get('status') == 'SUCCESS' and result.get('generated_content'):
-                # Create GeneratedDocument
                 document = GeneratedDocument.objects.create(
                     query=query,
-                    template_type=document_type,  # Fixed field name
+                    template_type=document_type,
                     title=f"{document_type} - {query.created_at.strftime('%Y-%m-%d')}",
                     content=result['generated_content']
                 )
-                
+
+                query.status = 'COMPLETED'
+                query.save(update_fields=['status'])
+
                 logger.info(f"Document generated successfully: {document.id}")
-                
                 messages.success(request, f'{document_type} generated successfully!')
                 return redirect('documents:detail', pk=document.id)
             else:
                 error_msg = result.get('error', 'Unknown error')
+                query.status = 'FAILED'
+                query.save(update_fields=['status'])
                 logger.error(f"Document generation failed: {error_msg}")
                 messages.error(request, f'Error generating document: {error_msg}')
-                
+
         except Exception as e:
             logger.error(f"Document generation error: {str(e)}")
             messages.error(request, f'Error: {str(e)}')
-    
+
     return render(request, 'core/generate_document.html')
 
 
@@ -155,9 +172,8 @@ def system_health(request):
         'timestamp': timezone.now().isoformat(),
         'components': {}
     }
-    
+
     try:
-        # Test LLM (Groq or Gemini)
         if settings.USE_GROQ:
             from services.groq_service import GroqService
             llm = GroqService()
@@ -181,9 +197,8 @@ def system_health(request):
             'status': 'error',
             'error': str(e)
         }
-    
+
     try:
-        # Test RAG
         rag = RAGService()
         health['components']['rag'] = {
             'status': 'ok',
@@ -195,9 +210,8 @@ def system_health(request):
             'status': 'error',
             'error': str(e)
         }
-    
+
     try:
-        # Test Orchestrator
         orchestrator = AgentOrchestrator()
         agent_stats = orchestrator.get_agent_stats()
         health['components']['orchestrator'] = {
@@ -209,8 +223,7 @@ def system_health(request):
             'status': 'error',
             'error': str(e)
         }
-    
-    # Database stats
+
     health['components']['database'] = {
         'status': 'ok',
         'stats': {
@@ -219,12 +232,11 @@ def system_health(request):
             'total_agent_executions': AgentExecution.objects.count()
         }
     }
-    
-    # Overall status
+
     all_ok = all(
-        comp.get('status') == 'ok' 
+        comp.get('status') == 'ok'
         for comp in health['components'].values()
     )
     health['status'] = 'healthy' if all_ok else 'degraded'
-    
+
     return JsonResponse(health, json_dumps_params={'indent': 2})

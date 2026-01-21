@@ -1,154 +1,180 @@
 {% extends 'base.html' %}
 {% load custom_filters %}
 
-{% block title %}Query Results{% endblock %}
+{% block title %}Query Results - LexiBot{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <!-- Query Header -->
-    <div class="card mb-4">
-        <div class="card-header bg-primary text-white">
-            <h4 class="mb-0"><i class="bi bi-question-circle"></i> Your Query</h4>
-        </div>
-        <div class="card-body">
-            <p class="lead">{{ query.query_text }}</p>
-            <div class="d-flex justify-content-between align-items-center">
-                <small class="text-muted">
-                    <i class="bi bi-calendar"></i> {{ query.created_at|date:"F d, Y at h:i A" }}
-                </small>
-                <span class="badge bg-{{ query.status|lower }}">{{ query.status }}</span>
-            </div>
-        </div>
+<div class="content-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="content-title mb-1">
+            <i class="bi bi-clipboard-check me-2 text-warning"></i>
+            Query Results
+        </h2>
+        <p class="content-subtitle mb-0">
+            Your query, agent execution details, and the final AI‑generated legal explanation.
+        </p>
     </div>
-
-    <!-- Agent Execution Timeline -->
-    {% if agent_executions %}
-    <div class="card mb-4">
-        <div class="card-header bg-info text-white">
-            <h5 class="mb-0"><i class="bi bi-robot"></i> Agent Execution Timeline</h5>
-        </div>
-        <div class="card-body">
-            <div class="timeline">
-                {% for execution in agent_executions %}
-                <div class="timeline-item mb-4">
-                    <div class="row">
-                        <div class="col-md-3">
-                            <strong>{{ execution.get_agent_name_display }}</strong>
-                            <br>
-                            <small class="text-muted">
-                                <i class="bi bi-stopwatch"></i> {{ execution.execution_time|floatformat:2 }}s
-                            </small>
-                            <br>
-                            <span class="badge bg-{{ execution.status|lower }} mt-1">{{ execution.status }}</span>
-                        </div>
-                        <div class="col-md-9">
-                            <div class="card">
-                                <div class="card-body">
-                                    <h6 class="text-muted">Output Data:</h6>
-                                    <pre class="bg-light p-3 rounded" style="max-height: 300px; overflow-y: auto; font-size: 0.85rem;">{{ execution.output_data|pprint }}</pre>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- AI Response -->
-    <div class="card mb-4">
-        <div class="card-header bg-success text-white">
-            <h5 class="mb-0"><i class="bi bi-check-circle"></i> AI-Generated Response</h5>
-        </div>
-        <div class="card-body">
-            {% if query.response %}
-                <div style="white-space: pre-wrap; line-height: 1.8;">{{ query.response }}</div>
-            {% else %}
-                <div class="alert alert-warning">
-                    <i class="bi bi-exclamation-triangle"></i> No response generated yet.
-                </div>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Generated Documents (if any) -->
-    {% if query.generated_documents.exists %}
-    <div class="card mt-4">
-        <div class="card-header bg-success text-white">
-            <h5 class="mb-0"><i class="bi bi-file-earmark-arrow-down"></i> Generated Documents</h5>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Document Type</th>
-                            <th>Created</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for doc in query.generated_documents.all %}
-                        <tr>
-                            <td>
-                                <i class="bi bi-file-earmark-text text-primary"></i>
-                                {{ doc.get_document_type_display }}
-                            </td>
-                            <td>{{ doc.created_at|date:"F d, Y" }}</td>
-                            <td>
-                                <a href="{% url 'documents:detail' doc.id %}" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-eye"></i> View
-                                </a>
-                                <a href="{% url 'documents:download' doc.id %}" class="btn btn-sm btn-success">
-                                    <i class="bi bi-download"></i> Download
-                                </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    {% endif %}
-
-    <!-- Actions -->
-    <div class="text-center mb-4 mt-4">
-        <a href="{% url 'core:query' %}" class="btn btn-primary btn-lg">
-            <i class="bi bi-plus-circle"></i> Ask Another Query
-        </a>
-        <a href="{% url 'core:generate_document' %}" class="btn btn-success btn-lg">
-            <i class="bi bi-file-earmark-plus"></i> Generate Document
-        </a>
-        <a href="{% url 'core:home' %}" class="btn btn-secondary btn-lg">
-            <i class="bi bi-house"></i> Back to Home
-        </a>
+    <div>
+        <span class="badge bg-{{ query.status|lower }} text-uppercase px-3 py-2" style="letter-spacing:.08em;">
+            {{ query.status }}
+        </span>
     </div>
 </div>
 
+<div class="row g-4">
+    <!-- Left: query + AI answer -->
+    <div class="col-lg-8">
+        <!-- Query card -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h6 class="mb-1 text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">
+                    Your query
+                </h6>
+            </div>
+            <div class="card-body pt-2">
+                <p class="lead mb-2">{{ query.query_text }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        {{ query.created_at|date:"F d, Y \\a\\t h:i A" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI response -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pb-0 d-flex align-items-center">
+                <i class="bi bi-chat-left-text text-success me-2"></i>
+                <h6 class="mb-0 text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">
+                    AI‑generated response
+                </h6>
+            </div>
+            <div class="card-body pt-3">
+                {% if query.response %}
+                    <div class="p-3 rounded-4" style="background:#f9fafb; border:1px solid #e5e7eb;">
+                        <div style="line-height:1.8;">
+                            {{ query.response|markdown_to_html|safe }}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning mb-0">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        No response generated yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: agent timeline + documents -->
+    <div class="col-lg-4">
+        {% if agent_executions %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-transparent border-0 pb-0 d-flex align-items-center">
+                <i class="bi bi-robot text-info me-2"></i>
+                <h6 class="mb-0 text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">
+                    Agent execution timeline
+                </h6>
+            </div>
+            <div class="card-body pt-3">
+                <div class="timeline">
+                    {% for execution in agent_executions %}
+                    <div class="timeline-item mb-4">
+                        <div class="small text-muted mb-1">
+                            <i class="bi bi-cpu-fill me-1"></i>{{ execution.get_agent_name_display }}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-{{ execution.status|lower }} px-2 py-1">
+                                {{ execution.status }}
+                            </span>
+                            <small class="text-muted">
+                                <i class="bi bi-stopwatch me-1"></i>{{ execution.execution_time|floatformat:2 }} s
+                            </small>
+                        </div>
+                        <pre class="bg-light p-2 rounded-3 small" style="max-height: 220px; overflow-y: auto;">
+{{ execution.output_data|pprint }}
+                        </pre>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if query.generated_documents.exists %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pb-0 d-flex align-items-center">
+                <i class="bi bi-file-earmark-text text-warning me-2"></i>
+                <h6 class="mb-0 text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">
+                    Generated documents
+                </h6>
+            </div>
+            <div class="card-body pt-3">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <tbody>
+                            {% for doc in query.generated_documents.all %}
+                            <tr>
+                                <td>
+                                    <i class="bi bi-file-earmark-text text-primary me-1"></i>
+                                    {{ doc.template_type }}
+                                </td>
+                                <td class="text-muted small">
+                                    {{ doc.created_at|date:"F d, Y" }}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'documents:detail' doc.id %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'documents:download' doc.id %}" class="btn btn-sm btn-outline-success ms-1">
+                                        <i class="bi bi-download"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="text-center mt-4">
+    <a href="{% url 'core:query' %}" class="btn btn-primary btn-lg me-2">
+        <i class="bi bi-plus-circle me-1"></i> Ask Another Query
+    </a>
+    <a href="{% url 'core:generate_document' %}" class="btn btn-outline-light btn-lg me-2">
+        <i class="bi bi-file-earmark-plus me-1"></i> Generate Document
+    </a>
+    <a href="{% url 'core:home' %}" class="btn btn-secondary btn-lg">
+        <i class="bi bi-house me-1"></i> Back to Home
+    </a>
+</div>
+
 <style>
-.badge.bg-pending { background-color: #ffc107 !important; color: #000; }
-.badge.bg-processing { background-color: #17a2b8 !important; }
-.badge.bg-completed { background-color: #28a745 !important; }
-.badge.bg-failed { background-color: #dc3545 !important; }
-.badge.bg-success { background-color: #28a745 !important; }
+.badge.bg-pending { background-color: #facc15 !important; color: #1f2937; }
+.badge.bg-processing { background-color: #0ea5e9 !important; }
+.badge.bg-completed { background-color: #22c55e !important; }
+.badge.bg-failed { background-color: #ef4444 !important; }
 
 .timeline-item {
-    border-left: 3px solid #007bff;
-    padding-left: 20px;
+    border-left: 3px solid #0ea5e9;
+    padding-left: 14px;
     position: relative;
 }
-
 .timeline-item::before {
     content: '';
     position: absolute;
-    left: -7px;
-    top: 0;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #007bff;
+    left: -6px;
+    top: 4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: #0ea5e9;
 }
 </style>
 {% endblock %}

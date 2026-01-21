@@ -1,74 +1,130 @@
 {% extends 'base.html' %}
 
-{% block content %}
-<div class="content-wrapper">
-    <div class="text-center mb-5">
-        <h1 class="display-4 mb-3">🤖 Welcome to LexiBot</h1>
-        <p class="lead">AI-Powered Legal Information & Document Generator</p>
-        <p class="text-muted">Bridging the Access-to-Justice Gap with Advanced AI Technology</p>
-    </div>
-    
-    <!-- Features -->
-    <div class="row mb-5">
-        <div class="col-md-4 mb-3">
-            <div class="card h-100 text-center p-4">
-                <div class="card-body">
-                    <h3 class="mb-3">🔍</h3>
-                    <h5 class="card-title">Query Analysis</h5>
-                    <p class="card-text">Ask legal questions and get AI-powered answers with document analysis.</p>
-                    <a href="{% url 'core:query' %}" class="btn btn-primary">Ask Now</a>
+{% block title %}LexiBot - AI Legal Assistant{% endblock %}
 
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-4 mb-3">
-            <div class="card h-100 text-center p-4">
-                <div class="card-body">
-                    <h3 class="mb-3">📄</h3>
-                    <h5 class="card-title">Document Generation</h5>
-                    <p class="card-text">Generate legal documents like NDAs, Rental Agreements, and Legal Notices.</p>
-                    <a href="{% url 'core:generate_document' %}" class="btn btn-primary">Generate</a>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-4 mb-3">
-            <div class="card h-100 text-center p-4">
-                <div class="card-body">
-                    <h3 class="mb-3">💡</h3>
-                    <h5 class="card-title">RAG Technology</h5>
-                    <p class="card-text">Retrieval-Augmented Generation for accurate, context-aware responses.</p>
-                </div>
+{% block content %}
+<div class="content-header text-center mb-4">
+    <h1 class="content-title mb-2">
+        <span class="text-warning me-2"><i class="bi bi-balance-scale"></i></span>
+        Welcome to LexiBot
+    </h1>
+    <p class="content-subtitle mb-1">
+        AI‑powered legal information and document generator for everyday Indian users and startups.
+    </p>
+    <p class="small text-muted mb-0">
+        Multi‑agent pipeline with RAG over Indian legal corpus to make law more accessible.
+    </p>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Ask Query -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3 fs-1 text-warning">🔍</div>
+                <h5 class="fw-semibold mb-2">Query analysis</h5>
+                <p class="text-muted small mb-3">
+                    Ask your legal doubts in simple English and get clear explanations with clause‑level insights.
+                </p>
+                <a href="{% url 'core:query' %}" class="btn btn-primary">
+                    <i class="bi bi-chat-text me-1"></i> Ask query
+                </a>
             </div>
         </div>
     </div>
-    
-    <!-- Stats -->
-    <div class="row text-center mb-5">
-        <div class="col-md-4">
-            <h3 class="text-primary">{{ total_queries }}</h3>
-            <p class="text-muted">Queries Processed</p>
-        </div>
-        <div class="col-md-4">
-            <h3 class="text-primary">{{ total_documents }}</h3>
-            <p class="text-muted">Documents Generated</p>
-        </div>
-        <div class="col-md-4">
-            <h3 class="text-primary">3</h3>
-            <p class="text-muted">AI Agents</p>
+
+    <!-- Generate Document -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3 fs-1 text-warning">📄</div>
+                <h5 class="fw-semibold mb-2">Document generation</h5>
+                <p class="text-muted small mb-3">
+                    Draft NDAs, rental agreements, legal notices and custom documents tailored to your scenario.
+                </p>
+                <a href="{% url 'core:generate_document' %}" class="btn btn-primary">
+                    <i class="bi bi-file-earmark-plus me-1"></i> Generate document
+                </a>
+            </div>
         </div>
     </div>
-    
-    <!-- System Architecture -->
-    <div class="card bg-light">
-        <div class="card-body">
-            <h4 class="card-title mb-3">🏗️ System Architecture</h4>
-            <p><strong>Agent 1:</strong> Query Analyzer - Processes queries and extracts document information</p>
-            <p><strong>Agent 2:</strong> Processor - Deep analysis with RAG and LLM reasoning</p>
-            <p><strong>Agent 3:</strong> Formator - Generates formatted legal documents</p>
-            <p class="mb-0"><strong>Tech Stack:</strong> Django, LangChain, Google Gemini 2.0 Flash, Chroma Vector DB</p>
+
+    <!-- RAG / Tech -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center p-4">
+                <div class="mb-3 fs-1 text-warning">💡</div>
+                <h5 class="fw-semibold mb-2">RAG‑powered insights</h5>
+                <p class="text-muted small mb-3">
+                    Retrieval‑Augmented Generation over curated Indian legal content for grounded, context‑aware answers.
+                </p>
+                <span class="badge rounded-pill bg-dark text-light px-3 py-2">
+                    Django · LangChain · Gemini 2.5 · Groq
+                </span>
+            </div>
         </div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase mb-1">Queries processed</div>
+                <div class="fs-3 fw-semibold text-primary">{{ total_queries }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase mb-1">Documents generated</div>
+                <div class="fs-3 fw-semibold text-primary">{{ total_documents }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase mb-1">AI agents</div>
+                <div class="fs-3 fw-semibold text-primary">3</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Architecture -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h5 class="fw-semibold mb-3">
+            <i class="bi bi-diagram-3 me-2 text-warning"></i>
+            System architecture overview
+        </h5>
+        <div class="row small">
+            <div class="col-md-4 mb-3">
+                <div class="fw-semibold mb-1">Agent 1 – Query Analyzer</div>
+                <p class="text-muted mb-0">
+                    Understands user intent, extracts key entities and decides whether it is Q&A or document generation.
+                </p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="fw-semibold mb-1">Agent 2 – Processor (RAG)</div>
+                <p class="text-muted mb-0">
+                    Retrieves relevant clauses and concepts from the legal corpus and reasons with the LLM.
+                </p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="fw-semibold mb-1">Agent 3 – Formator</div>
+                <p class="text-muted mb-0">
+                    Produces a clean, structured answer or legal draft in simple English with Indian legal context.
+                </p>
+            </div>
+        </div>
+        <hr class="my-3">
+        <p class="small text-muted mb-0">
+            <span class="fw-semibold">Stack:</span> Django · LangChain · Groq · Google Gemini 2.5 Flash · FAISS vector store · Bootstrap 5.
+        </p>
     </div>
 </div>
 {% endblock %}

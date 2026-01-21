@@ -1,14 +1,10 @@
-"""
-Custom template filters for LexiBot
-"""
+import markdown
 from django import template
-import json
 
 register = template.Library()
 
-@register.filter(name='pprint')
-def pprint(value):
-    """Pretty print JSON data"""
-    if isinstance(value, (dict, list)):
-        return json.dumps(value, indent=2, ensure_ascii=False)
-    return str(value)
+@register.filter
+def markdown_to_html(value):
+    if not value:
+        return ""
+    return markdown.markdown(value)
