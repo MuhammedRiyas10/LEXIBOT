@@ -145,19 +145,20 @@ Provide analysis in this exact JSON format:
 """
 
 DOCUMENT_ANALYSIS_PROMPT = """
-Analyze this legal document and provide a brief analysis:
+Analyze this legal document and provide a structured analysis:
 
 Document Type: {document_type}
 Content: {content}
 
 Provide analysis covering:
-1. Document type identification
-2. Key clauses or sections found
-3. Potential legal issues or concerns
-4. Summary of main points
-5. Missing critical elements (if any)
+1. Document Identification: Type and purpose.
+2. key_entities: Extract all names, parties, companies, and locations.
+3. project_data: Extract specific project details if present (Project Name, Description, Value, Dates, Deadlines).
+4. Key Clauses: Summarize the most critical clauses.
+5. Issues/Risks: Potential legal issues or liabilities.
+6. Summary: Brief summary of main points.
 
-Keep analysis concise but thorough.
+Format the output clearly with headings.
 """
 
 DOCUMENT_GENERATION_PROMPT = """
@@ -178,4 +179,34 @@ Requirements:
 7. Include date fields as [DATE]
 
 Generate the complete document now.
+"""
+
+MISSING_INFO_PROMPT = """
+Analyze the request and context to identify MISSING information required to generate a valid {document_type}.
+
+User Request: {query}
+Context/Existing Data: {context}
+Document Type: {document_type}
+
+Required Fields for {document_type}:
+- NDA: Party Names (Disclosing/Receiving), Addresses, Effective Date, Duration, Jurisdiction.
+- RENTAL: Landlord/Tenant Names, Property Address, Rent Amount, Deposit, Lease Duration, Start Date.
+- LEGAL_NOTICE: Sender/Recipient Names, Addresses, Date, Subject/Reason, Demand Amount (if applicable).
+- CUSTOM: Names of Parties, Purpose, Date.
+
+Identify strictly which fields are MISSING or AMBIGUOUS.
+Return JSON:
+{{
+    "is_complete": boolean,
+    "missing_fields": [
+        {{
+            "name": "field_name (e.g., 'effective_date')",
+            "label": "User Friendly Label (e.g., 'Effective Date')",
+            "type": "text | date | number",
+            "description": "Brief explanation of why it is needed"
+        }}
+    ]
+}}
+
+If complete, "missing_fields" should be empty.
 """

@@ -1,136 +1,352 @@
 {% extends 'base.html' %}
 
-{% block title %}Ask Query - LexiBot{% endblock %}
+{% block title %}Ask a Query — LexiBot{% endblock %}
+{% block nav_query %}active{% endblock %}
+{% block breadcrumb %}Ask a Query{% endblock %}
+
+{% block extra_css %}
+<style>
+    .query-layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 28px;
+        align-items: start;
+    }
+
+    @media(max-width:1024px) {
+        .query-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .query-panel {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 36px;
+        box-shadow: var(--shadow-card);
+    }
+
+    .query-panel__title {
+        font-family: var(--font-display);
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--ocean);
+        margin-bottom: 6px;
+        line-height: 1.2;
+    }
+
+    .query-panel__sub {
+        color: #9c8c84;
+        margin-bottom: 32px;
+        font-size: 0.9rem;
+    }
+
+    /* Dropzone */
+    .lb-dropzone {
+        border: 2px dashed rgba(130, 192, 204, 0.55);
+        border-radius: var(--radius-input);
+        padding: 28px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        background: var(--parchment);
+        position: relative;
+    }
+
+    .lb-dropzone:hover,
+    .lb-dropzone.drag-over {
+        border-color: var(--teal-mid);
+        background: rgba(72, 159, 181, 0.05);
+    }
+
+    .lb-dropzone input[type=file] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+    }
+
+    .lb-dropzone__icon {
+        color: var(--teal-soft);
+        margin-bottom: 10px;
+    }
+
+    .lb-dropzone__label {
+        font-size: 0.88rem;
+        color: #7a6960;
+    }
+
+    .lb-dropzone__label strong {
+        color: var(--teal-mid);
+    }
+
+    .lb-dropzone__formats {
+        font-size: 0.75rem;
+        color: #b0a49f;
+        margin-top: 4px;
+    }
+
+    /* File Preview */
+    #file-preview {
+        display: none;
+        align-items: center;
+        gap: 12px;
+        background: var(--teal-soft-20);
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-input);
+        padding: 12px 16px;
+        margin-top: 12px;
+        font-size: 0.85rem;
+        color: var(--ocean);
+    }
+
+    #file-preview svg {
+        color: var(--teal-mid);
+        flex-shrink: 0;
+    }
+
+    /* Sidebar panel */
+    .side-panel {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 28px;
+        box-shadow: var(--shadow-card);
+        margin-bottom: 20px;
+    }
+
+    .side-panel__title {
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--teal-soft);
+        margin-bottom: 18px;
+    }
+
+    .step-item {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 18px;
+        align-items: flex-start;
+    }
+
+    .step-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--teal-soft-20);
+        color: var(--ocean);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .step-text strong {
+        display: block;
+        color: var(--ocean);
+        font-size: 0.88rem;
+        margin-bottom: 2px;
+    }
+
+    .step-text span {
+        font-size: 0.8rem;
+        color: #9c8c84;
+        line-height: 1.5;
+    }
+
+    .example-item {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: var(--transition);
+        margin-bottom: 6px;
+        text-decoration: none;
+    }
+
+    .example-item:hover {
+        background: var(--teal-soft-20);
+    }
+
+    .example-item svg {
+        color: var(--teal-soft);
+        flex-shrink: 0;
+        margin-top: 2px;
+        width: 14px;
+        height: 14px;
+    }
+
+    .example-item span {
+        font-size: 0.83rem;
+        color: #5a4a42;
+        line-height: 1.5;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="content-header d-flex justify-content-between align-items-center">
-    <div>
-        <h2 class="content-title mb-1">
-            <i class="bi bi-question-circle me-2 text-warning"></i>
-            Ask Your Legal Query
-        </h2>
-        <p class="content-subtitle mb-0">
-            Type your question in simple Indian English. LexiBot will analyse it with multi‑agent AI and give a clear answer.
+<div style="margin-bottom:28px;" class="fade-up">
+    <div class="lb-eyebrow">Legal Query</div>
+    <h1 class="lb-heading">Ask your legal query</h1>
+    <p class="lb-subtext">Describe your situation in plain English — LexiBot's agents will analyse, retrieve, and
+        explain.</p>
+</div>
+
+<div class="query-layout">
+    <!-- Main Form -->
+    <div class="query-panel fade-up-1">
+        <p class="query-panel__sub">
+            Type your legal question below. You may also attach a contract, notice, or any legal document for
+            clause-by-clause analysis.
         </p>
-    </div>
-</div>
 
-<div class="row g-4">
-    <!-- Main form -->
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4">
-                <form method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
+        <form method="post" enctype="multipart/form-data" id="query-form">
+            {% csrf_token %}
 
-                    <div class="mb-3">
-                        <label for="query_text" class="form-label fw-semibold">
-                            Your Query
-                        </label>
-                        <textarea
-                            class="form-control"
-                            id="query_text"
-                            name="query_text"
-                            rows="6"
-                            required
-                            placeholder="Example: What are the essential clauses in a Non‑Disclosure Agreement under Indian law?"
-                            style="border-radius: 12px; border-color: #d1d5db;"
-                        ></textarea>
-                        <small class="text-muted">
-                            Ask about NDAs, rental agreements, legal notices, contract clauses, or general rights under Indian law.
-                        </small>
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="document" class="form-label fw-semibold">
-                            Upload Document <span class="text-muted">(optional)</span>
-                        </label>
-                        <input
-                            class="form-control"
-                            type="file"
-                            id="document"
-                            name="document"
-                            accept=".pdf,.txt,.jpg,.jpeg,.png"
-                            style="border-radius: 12px; border-color: #d1d5db;"
-                        >
-                        <small class="text-muted">
-                            Attach a contract, notice, or any legal document for clause‑by‑clause explanation.
-                        </small>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-lg">
-                        <i class="bi bi-cpu me-1"></i>
-                        Process Query with AI Agents
-                    </button>
-                </form>
+            <div class="lb-form-group">
+                <label class="lb-label" for="query_text">Your Legal Query</label>
+                <textarea class="lb-textarea" id="query_text" name="query_text" rows="7" required
+                    placeholder="Example: What are the essential clauses in a Non-Disclosure Agreement under Indian law, and what happens if a party breaches it?"></textarea>
+                <div class="lb-hint">Be as specific as possible for the most accurate legal guidance.</div>
             </div>
-        </div>
+
+            <div class="lb-form-group">
+                <label class="lb-label">Attach Document <span
+                        style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.78rem;color:#b0a49f;">(optional)</span></label>
+                <div class="lb-dropzone" id="dropzone">
+                    <input type="file" id="document" name="document" accept=".pdf,.txt,.jpg,.jpeg,.png">
+                    <div class="lb-dropzone__icon"><i data-lucide="cloud-upload" style="width:32px;height:32px;"></i>
+                    </div>
+                    <div class="lb-dropzone__label"><strong>Click to upload</strong> or drag &amp; drop</div>
+                    <div class="lb-dropzone__formats">PDF, TXT, JPG, PNG — max 10 MB</div>
+                </div>
+                <div id="file-preview">
+                    <i data-lucide="file-check" style="width:18px;height:18px;"></i>
+                    <span id="file-preview-name"></span>
+                    <span id="file-preview-size" style="color:#9c8c84;margin-left:auto;"></span>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;">
+                <button type="submit" name="action" value="query_only" class="lb-btn lb-btn--primary lb-btn--lg"
+                    style="flex:1;" id="btn-query-only">
+                    <i data-lucide="cpu"></i> Process Query
+                </button>
+                <button type="submit" name="action" value="query_with_doc" class="lb-btn lb-btn--secondary lb-btn--lg"
+                    style="flex:1;display:none;" id="btn-query-doc">
+                    <i data-lucide="file-search"></i> Analyse with Document
+                </button>
+            </div>
+        </form>
     </div>
 
-    <!-- Side panel: steps + examples -->
-    <div class="col-lg-4">
-        <div class="card border-0 mb-3 shadow-sm">
-            <div class="card-body p-4">
-                <h6 class="text-uppercase text-muted fw-semibold mb-3" style="letter-spacing: .08em;">
-                    How it works
-                </h6>
-                <div class="d-flex mb-3">
-                    <div class="me-3 text-warning">
-                        <i class="bi bi-1-circle-fill fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="fw-semibold">Enter your query</div>
-                        <small class="text-muted">Describe your legal doubt in normal, simple English.</small>
-                    </div>
+    <!-- Sidebar -->
+    <div class="fade-up-2">
+        <div class="side-panel">
+            <div class="side-panel__title">How it works</div>
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-text">
+                    <strong>Enter your query</strong>
+                    <span>Describe your legal doubt in plain, everyday English.</span>
                 </div>
-                <div class="d-flex mb-3">
-                    <div class="me-3 text-info">
-                        <i class="bi bi-2-circle-fill fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="fw-semibold">Add document (optional)</div>
-                        <small class="text-muted">Upload agreements, notices, or contracts for deeper analysis.</small>
-                    </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-text">
+                    <strong>Attach a document (optional)</strong>
+                    <span>Upload a contract or notice for direct clause analysis.</span>
                 </div>
-                <div class="d-flex">
-                    <div class="me-3 text-success">
-                        <i class="bi bi-3-circle-fill fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="fw-semibold">Get AI‑generated answer</div>
-                        <small class="text-muted">Three agents analyse, research, and format a clear legal explanation.</small>
-                    </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-text">
+                    <strong>Receive AI-grounded answer</strong>
+                    <span>Three agents reason, retrieve, and structure your legal response.</span>
                 </div>
             </div>
         </div>
 
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-transparent border-0 pb-0">
-                <h6 class="mb-0 fw-semibold">
-                    <span class="text-warning me-1">★</span> Example queries
-                </h6>
+        <div class="side-panel">
+            <div class="side-panel__title">Example Queries</div>
+            <div class="example-item"
+                onclick="fillQuery('What are the key clauses in an NDA for an Indian startup, and how are they enforced?')">
+                <i data-lucide="chevron-right"></i>
+                <span>Key clauses in an NDA for an Indian startup</span>
             </div>
-            <div class="card-body pt-3 pb-3">
-                <ul class="list-unstyled mb-0 small">
-                    <li class="mb-2">
-                        <i class="bi bi-chevron-right text-warning me-1"></i>
-                        What are the key clauses in an NDA for an Indian startup?
-                    </li>
-                    <li class="mb-2">
-                        <i class="bi bi-chevron-right text-warning me-1"></i>
-                        How to create a rental agreement for a 2BHK house in Coimbatore?
-                    </li>
-                    <li class="mb-2">
-                        <i class="bi bi-chevron-right text-warning me-1"></i>
-                        What should I include in a legal notice for non‑payment of dues?
-                    </li>
-                    <li>
-                        <i class="bi bi-chevron-right text-warning me-1"></i>
-                        What are the essentials of a valid contract under the Indian Contract Act?
-                    </li>
-                </ul>
+            <div class="example-item"
+                onclick="fillQuery('How do I draft a rental agreement for a residential flat in Bengaluru under the Karnataka Rent Control Act?')">
+                <i data-lucide="chevron-right"></i>
+                <span>Rental agreement under Karnataka Rent Control Act</span>
+            </div>
+            <div class="example-item"
+                onclick="fillQuery('What should a legal notice for non-payment of salary include under Indian labour law?')">
+                <i data-lucide="chevron-right"></i>
+                <span>Legal notice for non-payment of salary</span>
+            </div>
+            <div class="example-item"
+                onclick="fillQuery('What are the essentials of a valid contract under the Indian Contract Act, 1872?')">
+                <i data-lucide="chevron-right"></i>
+                <span>Essentials of a valid contract under ICA 1872</span>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const fileInput = document.getElementById('document');
+        const btnQueryOnly = document.getElementById('btn-query-only');
+        const btnQueryDoc = document.getElementById('btn-query-doc');
+        const preview = document.getElementById('file-preview');
+        const previewName = document.getElementById('file-preview-name');
+        const previewSize = document.getElementById('file-preview-size');
+        const dropzone = document.getElementById('dropzone');
+
+        fileInput.addEventListener('change', function () {
+            if (fileInput.files.length > 0) {
+                const f = fileInput.files[0];
+                btnQueryDoc.style.display = 'flex';
+                btnQueryOnly.innerHTML = '<i data-lucide="cpu"></i> Query Only <small style="font-size:0.7em;opacity:0.7">(ignores file)</small>';
+                preview.style.display = 'flex';
+                previewName.textContent = f.name;
+                previewSize.textContent = (f.size / 1024).toFixed(1) + ' KB';
+                lucide.createIcons();
+            } else {
+                btnQueryDoc.style.display = 'none';
+                preview.style.display = 'none';
+                btnQueryOnly.innerHTML = '<i data-lucide="cpu"></i> Process Query';
+                lucide.createIcons();
+            }
+        });
+
+        // Drag-drop visual
+        dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag-over'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+        dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('drag-over'); });
+
+        lucide.createIcons();
+    });
+
+    function fillQuery(text) {
+        document.getElementById('query_text').value = text;
+        document.getElementById('query_text').focus();
+    }
+</script>
 {% endblock %}

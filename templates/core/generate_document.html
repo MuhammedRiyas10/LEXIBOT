@@ -1,165 +1,294 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 
-{% block title %}Generate Document - LexiBot{% endblock %}
+{% block title %}Draft Legal Document â€” LexiBot{% endblock %}
+{% block nav_gendoc %}active{% endblock %}
+{% block breadcrumb %}Draft Document{% endblock %}
+
+{% block extra_css %}
+<style>
+    .gen-layout {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 28px;
+        align-items: start;
+    }
+
+    @media(max-width:1024px) {
+        .gen-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .gen-panel {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 36px;
+        box-shadow: var(--shadow-card);
+    }
+
+    /* Document type selector */
+    .doc-type-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 28px;
+    }
+
+    @media(max-width:640px) {
+        .doc-type-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .doc-type-option {
+        position: relative;
+    }
+
+    .doc-type-option input[type=radio] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+    }
+
+    .doc-type-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        border-radius: 12px;
+        border: 1.5px solid rgba(130, 192, 204, 0.35);
+        cursor: pointer;
+        transition: var(--transition);
+        background: var(--parchment);
+    }
+
+    .doc-type-card:hover {
+        border-color: var(--teal-mid);
+        background: rgba(72, 159, 181, 0.05);
+    }
+
+    .doc-type-option input:checked+.doc-type-card {
+        border-color: var(--ocean);
+        background: rgba(25, 102, 118, 0.06);
+    }
+
+    .doc-type-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: var(--teal-soft-20);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .doc-type-option input:checked+.doc-type-card .doc-type-icon {
+        background: var(--ocean);
+    }
+
+    .doc-type-option input:checked+.doc-type-card .doc-type-icon svg {
+        color: #fff;
+    }
+
+    .doc-type-icon svg {
+        color: var(--teal-mid);
+        width: 20px;
+        height: 20px;
+    }
+
+    .doc-type-name {
+        font-weight: 600;
+        color: var(--ocean);
+        font-size: 0.9rem;
+    }
+
+    .doc-type-desc {
+        font-size: 0.75rem;
+        color: #9c8c84;
+        margin-top: 2px;
+    }
+
+    /* Info cards in sidebar */
+    .info-card {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 22px 24px;
+        box-shadow: var(--shadow-card);
+        margin-bottom: 18px;
+    }
+
+    .info-card__title {
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--teal-soft);
+        margin-bottom: 14px;
+    }
+
+    .feature-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 12px;
+        align-items: flex-start;
+    }
+
+    .feature-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .feature-check {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(34, 197, 94, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .feature-check svg {
+        color: #16a34a;
+        width: 12px;
+        height: 12px;
+    }
+
+    .feature-text {
+        font-size: 0.83rem;
+        color: #5a4a42;
+        line-height: 1.5;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="content-header d-flex justify-content-between align-items-center">
-    <div>
-        <h2 class="content-title mb-1">
-            <i class="bi bi-file-earmark-plus me-2 text-warning"></i>
-            Generate Legal Document
-        </h2>
-        <p class="content-subtitle mb-0">
-            Let LexiBot draft NDAs, rental agreements, and legal notices based on your detailed requirements.
-        </p>
-    </div>
+<div style="margin-bottom:28px;" class="fade-up">
+    <div class="lb-eyebrow">AI Document Generation</div>
+    <h1 class="lb-heading">Draft a Legal Document</h1>
+    <p class="lb-subtext">Select a document type, describe your requirements, and let the three-agent pipeline generate
+        a complete legal draft.</p>
 </div>
 
-<div class="row g-4">
-    <!-- Main form -->
-    <div class="col-lg-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4">
-                <form method="post">
-                    {% csrf_token %}
+<div class="gen-layout">
+    <!-- Main Form -->
+    <div class="gen-panel fade-up-1">
+        <form method="post">
+            {% csrf_token %}
 
-                    <div class="mb-3">
-                        <label for="document_type" class="form-label fw-semibold">
-                            Document type
+            <div class="lb-form-group">
+                <label class="lb-label">Select Document Type</label>
+                <div class="doc-type-grid">
+                    <div class="doc-type-option">
+                        <input type="radio" name="document_type" id="type-nda" value="NDA" {% if request.POST.document_type == 'NDA' %}checked{% endif %}>
+                        <label class="doc-type-card" for="type-nda">
+                            <div class="doc-type-icon"><i data-lucide="shield-check"></i></div>
+                            <div>
+                                <div class="doc-type-name">NDA</div>
+                                <div class="doc-type-desc">Non-Disclosure Agreement</div>
+                            </div>
                         </label>
-                        <select
-                            class="form-select"
-                            id="document_type"
-                            name="document_type"
-                            required
-                            style="border-radius: 12px; border-color: #d1d5db;"
-                        >
-                            <option value="NDA">Non‑Disclosure Agreement (NDA)</option>
-                            <option value="RENTAL">Rental Agreement</option>
-                            <option value="LEGAL_NOTICE">Legal Notice</option>
-                            <option value="CUSTOM">Custom Document</option>
-                        </select>
-                        <small class="text-muted">
-                            Choose the type closest to your requirement. Custom can be used for any other legal draft.
-                        </small>
                     </div>
-
-                    <div class="mb-4">
-                        <label for="requirements" class="form-label fw-semibold">
-                            Document requirements
+                    <div class="doc-type-option">
+                        <input type="radio" name="document_type" id="type-rental" value="RENTAL" {% if request.POST.document_type == 'RENTAL' %}checked{% endif %}>
+                        <label class="doc-type-card" for="type-rental">
+                            <div class="doc-type-icon"><i data-lucide="home"></i></div>
+                            <div>
+                                <div class="doc-type-name">Rental Agreement</div>
+                                <div class="doc-type-desc">Residential / Commercial</div>
+                            </div>
                         </label>
-                        <textarea
-                            class="form-control"
-                            id="requirements"
-                            name="requirements"
-                            rows="9"
-                            required
-                            style="border-radius: 14px; border-color: #d1d5db;"
-                            placeholder="Example for NDA:
-NDA between Tech Innovations Pvt Ltd (Bangalore) and Digital Solutions Inc (Mumbai) for sharing AI algorithms and source code for joint development project.
-Duration: 3 years.
-Include: confidentiality, non‑disclosure, return of materials, dispute resolution under Indian law."
-                        ></textarea>
-                        <small class="text-muted">
-                            Mention parties, addresses, purpose, duration, payment terms, jurisdiction, and any special clauses you want.
-                        </small>
                     </div>
-
-                    <button type="submit" class="btn btn-primary btn-lg">
-                        <i class="bi bi-file-earmark-check me-1"></i>
-                        Generate document with AI
-                    </button>
-                </form>
+                    <div class="doc-type-option">
+                        <input type="radio" name="document_type" id="type-notice" value="LEGAL_NOTICE" {% if request.POST.document_type == 'LEGAL_NOTICE' %}checked{% endif %}>
+                        <label class="doc-type-card" for="type-notice">
+                            <div class="doc-type-icon"><i data-lucide="bell-ring"></i></div>
+                            <div>
+                                <div class="doc-type-name">Legal Notice</div>
+                                <div class="doc-type-desc">Formal demand / warning</div>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="doc-type-option">
+                        <input type="radio" name="document_type" id="type-custom" value="CUSTOM" checked>
+                        <label class="doc-type-card" for="type-custom">
+                            <div class="doc-type-icon"><i data-lucide="file-plus-2"></i></div>
+                            <div>
+                                <div class="doc-type-name">Custom Document</div>
+                                <div class="doc-type-desc">Any other legal instrument</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
             </div>
-        </div>
+
+            <div class="lb-form-group">
+                <label class="lb-label" for="requirements">Document Requirements</label>
+                <textarea class="lb-textarea" id="requirements" name="requirements" rows="8" required
+                    placeholder="Describe the parties involved, the scope, key terms, dates, amounts, and any special conditions you need in this documentâ€¦">{{ request.POST.requirements }}</textarea>
+                <div class="lb-hint">Be specific â€” the more detail you provide, the more accurate and complete your
+                    legal document will be.</div>
+            </div>
+
+            <button type="submit" class="lb-btn lb-btn--primary lb-btn--lg lb-btn--full">
+                <i data-lucide="file-pen-line"></i>
+                Generate Legal Document
+            </button>
+        </form>
     </div>
 
-    <!-- Examples + how it works -->
-    <div class="col-lg-4">
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-header bg-transparent border-0 pb-0">
-                <h6 class="mb-0 fw-semibold">
-                    <span class="text-warning me-1">★</span> Example prompts
-                </h6>
+    <!-- Sidebar -->
+    <div class="fade-up-2">
+        <div class="info-card">
+            <div class="info-card__title">What you get</div>
+            <div class="feature-row">
+                <div class="feature-check"><i data-lucide="check"></i></div>
+                <div class="feature-text">Professionally structured legal language with correct Indian law references
+                </div>
             </div>
-            <div class="card-body pt-3 pb-2">
-                <div class="mb-3">
-                    <div class="small fw-semibold mb-1">
-                        <i class="bi bi-shield-lock me-1 text-primary"></i> NDA
-                    </div>
-                    <p class="small text-muted mb-0">
-                        “Create NDA between Tech Innovations Pvt Ltd, Bangalore and Digital Solutions Inc, Mumbai
-                        for sharing AI algorithms. Duration 3 years. Include strict confidentiality, non‑disclosure,
-                        return of materials, and governing law: India.”
-                    </p>
-                </div>
-                <hr class="my-3">
-                <div class="mb-3">
-                    <div class="small fw-semibold mb-1">
-                        <i class="bi bi-house me-1 text-success"></i> Rental
-                    </div>
-                    <p class="small text-muted mb-0">
-                        “Rental agreement for 2BHK flat in Coimbatore. Landlord: Rajesh Kumar. Tenant: Priya Sharma.
-                        Rent ₹18,000/month, deposit ₹50,000, duration 11 months, maintenance by tenant, major repairs by landlord.”
-                    </p>
-                </div>
-                <hr class="my-3">
-                <div>
-                    <div class="small fw-semibold mb-1">
-                        <i class="bi bi-envelope-exclamation me-1 text-warning"></i> Legal notice
-                    </div>
-                    <p class="small text-muted mb-0">
-                        “Legal notice from ABC Pvt Ltd, Chennai to XYZ Enterprises, Hyderabad for non‑payment
-                        of ₹5,00,000 for software services (invoice June 2024). Demand payment within 15 days,
-                        failing which legal action will be initiated.”
-                    </p>
-                </div>
+            <div class="feature-row">
+                <div class="feature-check"><i data-lucide="check"></i></div>
+                <div class="feature-text">RAG-grounded clauses drawn from authentic legal knowledge base</div>
+            </div>
+            <div class="feature-row">
+                <div class="feature-check"><i data-lucide="check"></i></div>
+                <div class="feature-text">Auto-detected missing fields â€” dynamic form fills any gaps</div>
+            </div>
+            <div class="feature-row">
+                <div class="feature-check"><i data-lucide="check"></i></div>
+                <div class="feature-text">Downloadable PDF with copy-to-clipboard toolbar</div>
             </div>
         </div>
 
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-transparent border-0 pb-0">
-                <h6 class="mb-0 text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">
-                    How agents work
-                </h6>
+        <div class="info-card">
+            <div class="info-card__title">Example Requirement</div>
+            <div style="font-size:0.82rem; color:#7a6960; line-height:1.6; font-style:italic; cursor:pointer;"
+                onclick="document.getElementById('requirements').value=this.innerText; document.getElementById('requirements').focus();">
+                "Draft an NDA between Vega Technologies Pvt. Ltd., a Bengaluru-based startup, and Arvind Mehta, a
+                freelance developer, for a 24-month period. The agreement should cover software architecture, client
+                data, and process methodologies. Jurisdiction: Karnataka."
             </div>
-            <div class="card-body pt-3">
-                <div class="d-flex mb-3">
-                    <div class="me-3 text-primary">
-                        <i class="bi bi-1-circle-fill fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="fw-semibold">Agent 1: Analyzer</div>
-                        <small class="text-muted">Understands your requirements and identifies document structure.</small>
-                    </div>
-                </div>
-                <div class="d-flex mb-3">
-                    <div class="me-3 text-success">
-                        <i class="bi bi-2-circle-fill fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="fw-semibold">Agent 2: Processor</div>
-                        <small class="text-muted">Pulls India‑specific legal clauses using RAG over your corpus.</small>
-                    </div>
-                </div>
-                <div class="d-flex mb-3">
-                    <div class="me-3 text-warning">
-                        <i class="bi bi-3-circle-fill fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="fw-semibold">Agent 3: Formator</div>
-                        <small class="text-muted">Formats the final draft in clean legal language, ready for review.</small>
-                    </div>
-                </div>
-                <div class="d-flex">
-                    <div class="me-3 text-info">
-                        <i class="bi bi-download fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="fw-semibold">Download & review</div>
-                        <small class="text-muted">You can open, copy, or export the draft and get it checked by a lawyer.</small>
-                    </div>
-                </div>
+            <div style="font-size:0.72rem;color:var(--teal-mid);margin-top:8px;cursor:pointer;"
+                onclick="document.getElementById('requirements').value=document.querySelector('.info-card div[onclick]').innerText; document.getElementById('requirements').focus();">
+                &#8593; Click to use this example
+            </div>
+        </div>
+
+        <div class="info-card" style="background:var(--ocean); border-color:var(--ocean);">
+            <div
+                style="font-size:0.74rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:12px;">
+                Powered by</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+                <span class="lb-tag" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.85);">&#9889; Groq
+                    llama-3.3-70b</span>
+                <span class="lb-tag" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.85);">&#128269;
+                    FAISS RAG Retrieval</span>
+                <span class="lb-tag" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.85);">&#129504;
+                    3-Agent Pipeline</span>
             </div>
         </div>
     </div>

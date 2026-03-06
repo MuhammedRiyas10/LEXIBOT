@@ -1,180 +1,477 @@
 {% extends 'base.html' %}
 {% load custom_filters %}
 
-{% block title %}Query Results - LexiBot{% endblock %}
+{% block title %}Query Results — LexiBot{% endblock %}
+{% block breadcrumb %}Query Results{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-layout {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 24px;
+        align-items: start;
+    }
+
+    @media(max-width:1024px) {
+        .results-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Status badge */
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 15px;
+        border-radius: 99px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+    }
+
+    .status-pill--completed {
+        background: rgba(34, 197, 94, 0.12);
+        color: #16a34a;
+    }
+
+    .status-pill--failed {
+        background: rgba(239, 68, 68, 0.10);
+        color: #b91c1c;
+    }
+
+    .status-pill--processing {
+        background: var(--teal-soft-20);
+        color: var(--ocean);
+    }
+
+    .status-pill--pending {
+        background: rgba(234, 179, 8, 0.10);
+        color: #854d0e;
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    /* Query echo card */
+    .query-echo {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 28px 32px;
+        box-shadow: var(--shadow-card);
+        margin-bottom: 20px;
+    }
+
+    .query-echo__label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--teal-soft);
+        margin-bottom: 10px;
+    }
+
+    .query-echo__text {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        color: var(--ocean);
+        font-style: italic;
+        line-height: 1.5;
+    }
+
+    .query-echo__meta {
+        font-size: 0.78rem;
+        color: #9c8c84;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Response viewer */
+    .response-card {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+    }
+
+    .response-card__toolbar {
+        padding: 14px 20px;
+        background: var(--parchment);
+        border-bottom: 1px solid var(--teal-soft-30);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .response-card__toolbar-title {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ocean);
+        flex: 1;
+    }
+
+    .response-card__body {
+        padding: 28px 32px;
+    }
+
+    .response-card__body * {
+        color: #3d2e28 !important;
+    }
+
+    .response-card__body h1,
+    .response-card__body h2,
+    .response-card__body h3,
+    .response-card__body h4,
+    .response-card__body h5 {
+        font-family: var(--font-display) !important;
+        color: var(--ocean) !important;
+        margin-bottom: 10px;
+    }
+
+    .response-card__body p {
+        line-height: 1.75;
+        margin-bottom: 14px;
+    }
+
+    .response-card__body ul,
+    .response-card__body ol {
+        padding-left: 20px;
+        margin-bottom: 14px;
+    }
+
+    .response-card__body li {
+        margin-bottom: 6px;
+    }
+
+    .response-card__body strong {
+        color: var(--ocean) !important;
+    }
+
+    .response-card__body code {
+        font-family: var(--font-mono);
+        background: var(--teal-soft-20);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.88em;
+        color: var(--ocean) !important;
+    }
+
+    .response-card__divider {
+        height: 1px;
+        background: var(--teal-soft-30);
+        margin: 20px 0;
+    }
+
+    /* Agent Timeline */
+    .timeline-panel {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .timeline-panel__header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--teal-soft-30);
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--teal-soft);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .timeline-panel__header svg {
+        color: var(--teal-mid);
+    }
+
+    .timeline-body {
+        padding: 20px;
+    }
+
+    .tl-item {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+    .tl-item::before {
+        content: '';
+        position: absolute;
+        left: 17px;
+        top: 34px;
+        bottom: -20px;
+        width: 2px;
+        background: var(--teal-soft-30);
+    }
+
+    .tl-item:last-child::before {
+        display: none;
+    }
+
+    .tl-node {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--teal-soft-20);
+        border: 2px solid var(--teal-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .tl-node svg {
+        color: var(--ocean);
+        width: 16px;
+        height: 16px;
+    }
+
+    .tl-node--done {
+        background: rgba(34, 197, 94, 0.12);
+        border-color: #22c55e;
+    }
+
+    .tl-node--done svg {
+        color: #16a34a;
+    }
+
+    .tl-content {
+        flex: 1;
+    }
+
+    .tl-agent {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ocean);
+        margin-bottom: 4px;
+    }
+
+    .tl-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+    }
+
+    .tl-time {
+        font-size: 0.72rem;
+        color: #9c8c84;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .tl-output {
+        background: var(--parchment);
+        border: 1px solid var(--teal-soft-30);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ocean);
+        max-height: 120px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        cursor: pointer;
+    }
+
+    .tl-output.collapsed {
+        max-height: 50px;
+        overflow: hidden;
+    }
+
+    /* Complete badge */
+    .complete-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--teal-soft-20);
+        color: var(--ocean);
+        padding: 7px 16px;
+        border-radius: 99px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+
+    .complete-badge svg {
+        color: var(--teal-mid);
+    }
+
+    .action-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="content-header d-flex justify-content-between align-items-center">
+<!-- Page Header -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;" class="fade-up">
     <div>
-        <h2 class="content-title mb-1">
-            <i class="bi bi-clipboard-check me-2 text-warning"></i>
-            Query Results
-        </h2>
-        <p class="content-subtitle mb-0">
-            Your query, agent execution details, and the final AI‑generated legal explanation.
-        </p>
+        <div class="lb-eyebrow">Analysis Complete</div>
+        <h1 class="lb-heading">Query Results</h1>
     </div>
     <div>
-        <span class="badge bg-{{ query.status|lower }} text-uppercase px-3 py-2" style="letter-spacing:.08em;">
-            {{ query.status }}
-        </span>
+        {% if query.status == 'COMPLETED' %}
+        <span class="status-pill status-pill--completed"><span class="status-dot"></span>Completed</span>
+        {% elif query.status == 'FAILED' %}
+        <span class="status-pill status-pill--failed"><span class="status-dot"></span>Failed</span>
+        {% elif query.status == 'PROCESSING' %}
+        <span class="status-pill status-pill--processing"><span class="status-dot"></span>Processing</span>
+        {% else %}
+        <span class="status-pill status-pill--pending"><span class="status-dot"></span>Pending</span>
+        {% endif %}
     </div>
 </div>
 
-<div class="row g-4">
-    <!-- Left: query + AI answer -->
-    <div class="col-lg-8">
-        <!-- Query card -->
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-transparent border-0 pb-0">
-                <h6 class="mb-1 text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">
-                    Your query
-                </h6>
-            </div>
-            <div class="card-body pt-2">
-                <p class="lead mb-2">{{ query.query_text }}</p>
-                <div class="d-flex justify-content-between align-items-center">
-                    <small class="text-muted">
-                        <i class="bi bi-calendar3 me-1"></i>
-                        {{ query.created_at|date:"F d, Y \\a\\t h:i A" }}
-                    </small>
-                </div>
-            </div>
-        </div>
+<div class="results-layout">
 
-        <!-- AI response -->
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-transparent border-0 pb-0 d-flex align-items-center">
-                <i class="bi bi-chat-left-text text-success me-2"></i>
-                <h6 class="mb-0 text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">
-                    AI‑generated response
-                </h6>
-            </div>
-            <div class="card-body pt-3">
-                {% if query.response %}
-                    <div class="p-3 rounded-4" style="background:#f9fafb; border:1px solid #e5e7eb;">
-                        <div style="line-height:1.8;">
-                            {{ query.response|markdown_to_html|safe }}
-                        </div>
-                    </div>
-                {% else %}
-                    <div class="alert alert-warning mb-0">
-                        <i class="bi bi-exclamation-triangle me-1"></i>
-                        No response generated yet.
-                    </div>
+    <!-- Left: Response -->
+    <div>
+        <!-- Query Echo -->
+        <div class="query-echo fade-up">
+            <div class="query-echo__label">Your query</div>
+            <div class="query-echo__text">"{{ query.query_text }}"</div>
+            <div class="query-echo__meta">
+                <i data-lucide="calendar" style="width:13px;height:13px;"></i>
+                {{ query.created_at|date:"F d, Y \a\t h:i A" }}
+                {% if query.uploaded_document %}
+                &nbsp;&middot;&nbsp;
+                <i data-lucide="paperclip" style="width:13px;height:13px;"></i>
+                Document attached
                 {% endif %}
             </div>
         </div>
+
+        <!-- AI Response -->
+        <div class="response-card fade-up-1">
+            <div class="response-card__toolbar">
+                <i data-lucide="sparkles" style="width:16px;height:16px;color:var(--teal-mid);"></i>
+                <span class="response-card__toolbar-title">AI-Generated Legal Analysis</span>
+                <button class="lb-btn lb-btn--ghost lb-btn--sm" onclick="copyResponse()" title="Copy to clipboard">
+                    <i data-lucide="copy"></i> Copy
+                </button>
+            </div>
+            <div class="response-card__body" id="response-body">
+                {% if query.response %}
+                {{ query.response|markdown_to_html|safe }}
+                {% else %}
+                <div style="text-align:center; padding:40px; color:#9c8c84;">
+                    <i data-lucide="alert-circle" style="width:32px;height:32px;margin-bottom:10px;"></i>
+                    <p>No response was generated for this query.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="action-row">
+            <a href="{% url 'core:query' %}" class="lb-btn lb-btn--primary">
+                <i data-lucide="plus-circle"></i> Ask Another Query
+            </a>
+            <a href="{% url 'core:generate_document' %}" class="lb-btn lb-btn--secondary">
+                <i data-lucide="file-pen-line"></i> Draft a Document
+            </a>
+            <a href="{% url 'core:home' %}" class="lb-btn lb-btn--ghost">
+                <i data-lucide="layout-dashboard"></i> Dashboard
+            </a>
+        </div>
     </div>
 
-    <!-- Right: agent timeline + documents -->
-    <div class="col-lg-4">
+    <!-- Right: Agent Timeline -->
+    <div>
         {% if agent_executions %}
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-transparent border-0 pb-0 d-flex align-items-center">
-                <i class="bi bi-robot text-info me-2"></i>
-                <h6 class="mb-0 text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">
-                    Agent execution timeline
-                </h6>
+        <div class="timeline-panel fade-up-2">
+            <div class="timeline-panel__header">
+                <i data-lucide="git-commit-vertical" style="width:14px;height:14px;"></i>
+                Agent Execution Timeline
             </div>
-            <div class="card-body pt-3">
-                <div class="timeline">
-                    {% for execution in agent_executions %}
-                    <div class="timeline-item mb-4">
-                        <div class="small text-muted mb-1">
-                            <i class="bi bi-cpu-fill me-1"></i>{{ execution.get_agent_name_display }}
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="badge bg-{{ execution.status|lower }} px-2 py-1">
+            <div class="timeline-body">
+                {% for execution in agent_executions %}
+                <div class="tl-item">
+                    <div class="tl-node {% if execution.status == 'SUCCESS' %}tl-node--done{% endif %}">
+                        {% if execution.status == 'SUCCESS' %}
+                        <i data-lucide="check"></i>
+                        {% else %}
+                        <i data-lucide="cpu"></i>
+                        {% endif %}
+                    </div>
+                    <div class="tl-content">
+                        <div class="tl-agent">{{ execution.get_agent_name_display }}</div>
+                        <div class="tl-meta">
+                            <span
+                                class="lb-agent-pill lb-agent-pill--{% if execution.status == 'SUCCESS' %}done{% else %}pending{% endif %}">
+                                <span class="lb-agent-pill__dot"></span>
                                 {{ execution.status }}
                             </span>
-                            <small class="text-muted">
-                                <i class="bi bi-stopwatch me-1"></i>{{ execution.execution_time|floatformat:2 }} s
-                            </small>
+                            <span class="tl-time">
+                                <i data-lucide="timer" style="width:11px;height:11px;"></i>
+                                {{ execution.execution_time|floatformat:2 }}s
+                            </span>
                         </div>
-                        <pre class="bg-light p-2 rounded-3 small" style="max-height: 220px; overflow-y: auto;">
-{{ execution.output_data|pprint }}
-                        </pre>
+                        <div class="tl-output collapsed" onclick="this.classList.toggle('collapsed')">{{
+                            execution.output_data|pprint }}</div>
                     </div>
-                    {% endfor %}
                 </div>
+                {% endfor %}
             </div>
         </div>
         {% endif %}
 
         {% if query.generated_documents.exists %}
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-transparent border-0 pb-0 d-flex align-items-center">
-                <i class="bi bi-file-earmark-text text-warning me-2"></i>
-                <h6 class="mb-0 text-muted text-uppercase fw-semibold" style="letter-spacing:.08em;">
-                    Generated documents
-                </h6>
+        <div class="timeline-panel fade-up-3">
+            <div class="timeline-panel__header">
+                <i data-lucide="files" style="width:14px;height:14px;"></i>
+                Generated Documents
             </div>
-            <div class="card-body pt-3">
-                <div class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <tbody>
-                            {% for doc in query.generated_documents.all %}
-                            <tr>
-                                <td>
-                                    <i class="bi bi-file-earmark-text text-primary me-1"></i>
-                                    {{ doc.template_type }}
-                                </td>
-                                <td class="text-muted small">
-                                    {{ doc.created_at|date:"F d, Y" }}
-                                </td>
-                                <td class="text-end">
-                                    <a href="{% url 'documents:detail' doc.id %}" class="btn btn-sm btn-outline-secondary">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <a href="{% url 'documents:download' doc.id %}" class="btn btn-sm btn-outline-success ms-1">
-                                        <i class="bi bi-download"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+            <div class="timeline-body" style="padding:14px 20px;">
+                {% for doc in query.generated_documents.all %}
+                <div
+                    style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--teal-soft-30);">
+                    <i data-lucide="file-text" style="color:var(--teal-mid);"></i>
+                    <div style="flex:1;">
+                        <div style="font-size:0.85rem;font-weight:600;color:var(--ocean);">{{ doc.template_type }}</div>
+                        <div style="font-size:0.75rem;color:#9c8c84;">{{ doc.created_at|date:"F d, Y" }}</div>
+                    </div>
+                    <a href="{% url 'documents:detail' doc.id %}" class="lb-btn lb-btn--ghost lb-btn--sm">View</a>
                 </div>
+                {% endfor %}
             </div>
         </div>
         {% endif %}
     </div>
 </div>
+{% endblock %}
 
-<!-- Actions -->
-<div class="text-center mt-4">
-    <a href="{% url 'core:query' %}" class="btn btn-primary btn-lg me-2">
-        <i class="bi bi-plus-circle me-1"></i> Ask Another Query
-    </a>
-    <a href="{% url 'core:generate_document' %}" class="btn btn-outline-light btn-lg me-2">
-        <i class="bi bi-file-earmark-plus me-1"></i> Generate Document
-    </a>
-    <a href="{% url 'core:home' %}" class="btn btn-secondary btn-lg">
-        <i class="bi bi-house me-1"></i> Back to Home
-    </a>
-</div>
-
-<style>
-.badge.bg-pending { background-color: #facc15 !important; color: #1f2937; }
-.badge.bg-processing { background-color: #0ea5e9 !important; }
-.badge.bg-completed { background-color: #22c55e !important; }
-.badge.bg-failed { background-color: #ef4444 !important; }
-
-.timeline-item {
-    border-left: 3px solid #0ea5e9;
-    padding-left: 14px;
-    position: relative;
-}
-.timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -6px;
-    top: 4px;
-    width: 11px;
-    height: 11px;
-    border-radius: 999px;
-    background: #0ea5e9;
-}
-</style>
+{% block extra_js %}
+<script>
+    function copyResponse() {
+        const body = document.getElementById('response-body');
+        const text = body ? body.innerText : '';
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.querySelector('[onclick="copyResponse()"]');
+            if (btn) { btn.innerHTML = '<i data-lucide="check"></i> Copied!'; lucide.createIcons(); setTimeout(() => { btn.innerHTML = '<i data-lucide="copy"></i> Copy'; lucide.createIcons(); }, 2000); }
+        });
+    }
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+</script>
 {% endblock %}

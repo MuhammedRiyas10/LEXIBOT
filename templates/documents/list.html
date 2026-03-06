@@ -1,68 +1,258 @@
 {% extends 'base.html' %}
+{% load custom_filters %}
 
-{% block title %}My Documents - LexiBot{% endblock %}
+{% block title %}Document Library — LexiBot{% endblock %}
+{% block nav_docs %}active{% endblock %}
+{% block breadcrumb %}Document Library{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Filter bar */
+    .filter-bar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+        align-items: center;
+    }
+
+    .filter-pill {
+        padding: 7px 18px;
+        border-radius: 99px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        border: 1.5px solid var(--teal-mid-25);
+        background: #fff;
+        color: #7a6960;
+        cursor: pointer;
+        transition: var(--transition);
+        text-decoration: none;
+    }
+
+    .filter-pill:hover,
+    .filter-pill.active {
+        background: var(--ocean);
+        border-color: var(--ocean);
+        color: #fff;
+    }
+
+    /* Doc grid */
+    .doc-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    @media(max-width:1024px) {
+        .doc-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width:640px) {
+        .doc-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .doc-card {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 24px;
+        box-shadow: var(--shadow-card);
+        transition: var(--transition);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .doc-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--teal-soft);
+        transition: var(--transition);
+    }
+
+    .doc-card:hover {
+        box-shadow: var(--shadow-lift);
+        transform: translateY(-3px);
+        border-color: var(--teal-mid);
+    }
+
+    .doc-card:hover::before {
+        background: var(--ocean);
+    }
+
+    .doc-card__header {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .doc-card__icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: var(--teal-soft-20);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .doc-card__icon svg {
+        color: var(--teal-mid);
+        width: 22px;
+        height: 22px;
+    }
+
+    .doc-card__type {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--teal-soft);
+        margin-bottom: 4px;
+    }
+
+    .doc-card__title {
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--ocean);
+        line-height: 1.3;
+    }
+
+    .doc-card__meta {
+        font-size: 0.78rem;
+        color: #9c8c84;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .doc-card__meta svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    .doc-card__actions {
+        display: flex;
+        gap: 8px;
+        margin-top: auto;
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+    }
+
+    .empty-state__icon {
+        color: var(--teal-soft);
+        margin-bottom: 16px;
+    }
+
+    .empty-state__title {
+        font-family: var(--font-display);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--ocean);
+        margin-bottom: 8px;
+    }
+
+    .empty-state__sub {
+        color: #9c8c84;
+        margin-bottom: 24px;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="content-wrapper">
-    <h2 class="mb-4">📁 My Documents</h2>
-    
-    <h4 class="mb-3">Generated Documents</h4>
-    <div class="table-responsive mb-5">
-        <table class="table table-hover">
-            <thead class="table-light">
-                <tr>
-                    <th>Title</th>
-                    <th>Type</th>
-                    <th>Created</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for doc in generated_documents %}
-                <tr>
-                    <td>{{ doc.title }}</td>
-                    <td><span class="badge bg-info">{{ doc.get_template_type_display }}</span></td>
-                    <td>{{ doc.created_at|date:"Y-m-d H:i" }}</td>
-                    <td>
-                        <a href="{% url 'documents:detail' doc.id %}" class="btn btn-sm btn-primary">View</a>
-                        <a href="{% url 'documents:download' doc.id %}" class="btn btn-sm btn-success">Download</a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4" class="text-center">No documents generated yet</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px;"
+    class="fade-up">
+    <div>
+        <div class="lb-eyebrow">Legal Document Library</div>
+        <h1 class="lb-heading">My Documents</h1>
     </div>
-    
-    <h4 class="mb-3">Uploaded Documents</h4>
-    <div class="table-responsive">
-        <table class="table table-hover">
-            <thead class="table-light">
-                <tr>
-                    <th>Filename</th>
-                    <th>Type</th>
-                    <th>Size</th>
-                    <th>Uploaded</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for doc in documents %}
-                <tr>
-                    <td>{{ doc.original_filename }}</td>
-                    <td><span class="badge bg-secondary">{{ doc.document_type }}</span></td>
-                    <td>{{ doc.file_size|filesizeformat }}</td>
-                    <td>{{ doc.uploaded_at|date:"Y-m-d H:i" }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4" class="text-center">No documents uploaded yet</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+    <a href="{% url 'core:generate_document' %}" class="lb-btn lb-btn--primary">
+        <i data-lucide="plus"></i> Draft New Document
+    </a>
 </div>
+
+<!-- Filter Bar -->
+<div class="filter-bar fade-up-1">
+    <span style="font-size:0.8rem;color:#9c8c84;font-weight:500;">Filter by:</span>
+    <a href="{% url 'documents:list' %}" class="filter-pill active">All Documents</a>
+    <a href="?type=NDA" class="filter-pill">NDA</a>
+    <a href="?type=RENTAL" class="filter-pill">Rental Agreement</a>
+    <a href="?type=LEGAL_NOTICE" class="filter-pill">Legal Notice</a>
+    <a href="?type=CUSTOM" class="filter-pill">Custom</a>
+</div>
+
+{% if documents %}
+<div class="doc-grid">
+    {% for doc in documents %}
+    <div class="doc-card fade-up" style="animation-delay:{{ forloop.counter0 }}00ms;">
+        <div class="doc-card__header">
+            <div class="doc-card__icon">
+                {% if doc.template_type == 'NDA' %}
+                <i data-lucide="shield-check"></i>
+                {% elif doc.template_type == 'RENTAL' %}
+                <i data-lucide="home"></i>
+                {% elif doc.template_type == 'LEGAL_NOTICE' %}
+                <i data-lucide="bell-ring"></i>
+                {% else %}
+                <i data-lucide="file-text"></i>
+                {% endif %}
+            </div>
+            <div>
+                <div class="doc-card__type">{{ doc.template_type }}</div>
+                <div class="doc-card__title">{{ doc.title }}</div>
+            </div>
+        </div>
+        <div class="doc-card__meta">
+            <i data-lucide="calendar"></i>
+            {{ doc.created_at|date:"F d, Y" }}
+            &middot;
+            <i data-lucide="link"></i>
+            Query #{{ doc.query.id }}
+        </div>
+        <div class="doc-card__actions">
+            <a href="{% url 'documents:detail' doc.id %}" class="lb-btn lb-btn--primary lb-btn--sm"
+                style="flex:1;justify-content:center;">
+                <i data-lucide="eye"></i> View
+            </a>
+            <a href="{% url 'documents:detail' doc.id %}" class="lb-btn lb-btn--ghost lb-btn--sm">
+                <i data-lucide="download"></i>
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state fade-up">
+    <div class="empty-state__icon"><i data-lucide="folder-open" style="width:52px;height:52px;"></i></div>
+    <div class="empty-state__title">No documents yet</div>
+    <div class="empty-state__sub">Generate your first legal document with the three-agent AI pipeline.</div>
+    <a href="{% url 'core:generate_document' %}" class="lb-btn lb-btn--primary lb-btn--lg">
+        <i data-lucide="file-plus"></i> Draft First Document
+    </a>
+</div>
+{% endif %}
+
 {% endblock %}

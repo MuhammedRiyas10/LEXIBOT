@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Additional Details Required — LexiBot{% endblock %}
+{% block breadcrumb %}Additional Details{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ai-panel {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+        max-width: 760px;
+        margin: 0 auto;
+    }
+
+    .ai-panel__header {
+        background: var(--parchment);
+        padding: 24px 32px;
+        border-bottom: 1px solid var(--teal-soft-30);
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .ai-panel__icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--teal-soft-20);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .ai-panel__icon svg {
+        color: var(--teal-mid);
+    }
+
+    .ai-panel__title {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--ocean);
+        margin-bottom: 4px;
+    }
+
+    .ai-panel__sub {
+        font-size: 0.85rem;
+        color: #9c8c84;
+    }
+
+    /* Step progress bar */
+    .step-progress {
+        padding: 20px 32px;
+        border-bottom: 1px solid var(--teal-soft-30);
+    }
+
+    .step-progress__label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--teal-soft);
+        margin-bottom: 10px;
+    }
+
+    .step-progress__bar-bg {
+        height: 6px;
+        background: rgba(130, 192, 204, 0.2);
+        border-radius: 99px;
+    }
+
+    .step-progress__bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--teal-soft), var(--ocean));
+        border-radius: 99px;
+        width: 66%;
+    }
+
+    .step-progress__text {
+        font-size: 0.78rem;
+        color: var(--teal-mid);
+        margin-top: 6px;
+    }
+
+    .ai-panel__body {
+        padding: 32px;
+    }
+
+    .missing-fields-intro {
+        background: var(--teal-soft-20);
+        border: 1px solid var(--teal-mid-25);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 28px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        font-size: 0.85rem;
+        color: var(--ocean);
+    }
+
+    .missing-fields-intro svg {
+        flex-shrink: 0;
+        color: var(--teal-mid);
+        margin-top: 1px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div style="text-align:center;margin-bottom:28px;" class="fade-up">
+    <div class="lb-eyebrow">Dynamic Intake · Step 2 of 3</div>
+    <h1 class="lb-heading">A few more details needed</h1>
+    <p class="lb-subtext" style="margin:0 auto;">LexiBot detected some required fields missing from your request. Please
+        complete the form below to proceed.</p>
+</div>
+
+<div class="ai-panel fade-up-1">
+    <div class="ai-panel__header">
+        <div class="ai-panel__icon"><i data-lucide="info" style="width:22px;height:22px;"></i></div>
+        <div>
+            <div class="ai-panel__title">Missing Information</div>
+            <div class="ai-panel__sub">
+                Document type: <strong>{{ document_type }}</strong> &nbsp;&middot;&nbsp;
+                {{ missing_fields|length }} field{{ missing_fields|length|pluralize }} required
+            </div>
+        </div>
+    </div>
+
+    <div class="step-progress">
+        <div class="step-progress__label">Document Generation Progress</div>
+        <div class="step-progress__bar-bg">
+            <div class="step-progress__bar-fill"></div>
+        </div>
+        <div class="step-progress__text">Step 2 of 3 — Collecting additional details</div>
+    </div>
+
+    <div class="ai-panel__body">
+        <div class="missing-fields-intro">
+            <i data-lucide="alert-circle" style="width:18px;height:18px;"></i>
+            <span>The following fields are required to generate a complete and legally valid <strong>{{ document_type
+                    }}</strong> document. Fill them in carefully.</span>
+        </div>
+
+        <form method="post" action="{% url 'core:submit_additional_info' %}">
+            {% csrf_token %}
+            <input type="hidden" name="query_id" value="{{ query_id }}">
+            <input type="hidden" name="document_type" value="{{ document_type }}">
+            <input type="hidden" name="original_requirements" value="{{ original_requirements }}">
+
+            {% for field in missing_fields %}
+            <div class="lb-form-group">
+                <label class="lb-label" for="field_{{ forloop.counter }}">
+                    {{ field.label|default:field }}
+                    {% if field.required %}<span style="color:#ef4444;margin-left:3px;">*</span>{% endif %}
+                </label>
+                {% if field.type == 'date' %}
+                <input type="date" class="lb-input" id="field_{{ forloop.counter }}"
+                    name="{{ field.name|default:field }}" required>
+                {% elif field.type == 'textarea' %}
+                <textarea class="lb-textarea" id="field_{{ forloop.counter }}" name="{{ field.name|default:field }}"
+                    rows="3" placeholder="{{ field.placeholder|default:'Enter details…' }}" required></textarea>
+                {% else %}
+                <input type="text" class="lb-input" id="field_{{ forloop.counter }}"
+                    name="{{ field.name|default:field }}"
+                    placeholder="{{ field.placeholder|default:'Enter ' }}{{ field.label|default:field|lower }}…"
+                    required>
+                {% endif %}
+                {% if field.hint %}
+                <div class="lb-hint">{{ field.hint }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <hr class="lb-divider">
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <button type="submit" class="lb-btn lb-btn--primary lb-btn--lg" style="flex:1;">
+                    <i data-lucide="arrow-right-circle"></i>
+                    Complete &amp; Generate Document
+                </button>
+                <a href="{% url 'core:generate_document' %}" class="lb-btn lb-btn--ghost lb-btn--lg">
+                    <i data-lucide="arrow-left"></i> Start Over
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

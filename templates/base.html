@@ -1,195 +1,1140 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}LexiBot - AI Legal Assistant{% endblock %}</title>
+    <title>{% block title %}LexiBot — AI Legal Assistant{% endblock %}</title>
 
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Cormorant Garamond + DM Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
 
-    <!-- Custom CSS -->
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
     <style>
+        /* ═══════════════════════════════════════
+           LEXIBOT DESIGN SYSTEM — CSS VARIABLES
+        ═══════════════════════════════════════ */
         :root {
-            --primary-color: #0b1722;      /* deep navy */
-            --secondary-color: #15293a;    /* dark slate */
-            --accent-color: #d4af37;       /* gold */
-            --accent-soft: #f4e6b3;
-            --text-light: #e8f1f5;
+            --parchment: #ede7e3;
+            --teal-soft: #82c0cc;
+            --teal-mid: #489fb5;
+            --ocean: #196676;
+
+            --parchment-75: rgba(237, 231, 227, 0.75);
+            --teal-soft-20: rgba(130, 192, 204, 0.20);
+            --teal-soft-30: rgba(130, 192, 204, 0.30);
+            --teal-mid-25: rgba(72, 159, 181, 0.25);
+            --ocean-10: rgba(25, 102, 118, 0.10);
+            --ocean-08: rgba(25, 102, 118, 0.08);
+
+            --font-display: 'Cormorant Garamond', Georgia, serif;
+            --font-body: 'DM Sans', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+            --sidebar-w: 260px;
+            --radius-card: 16px;
+            --radius-pill: 999px;
+            --radius-input: 12px;
+
+            --shadow-card: 0 4px 24px rgba(25, 102, 118, 0.10);
+            --shadow-lift: 0 12px 40px rgba(25, 102, 118, 0.18);
+            --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ─── Reset & Base ─── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: radial-gradient(circle at top, #1e3b57 0%, #050912 60%, #020308 100%);
+            font-family: var(--font-body);
+            background: var(--parchment);
+            color: #3d2e28;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
             min-height: 100vh;
-            color: #111827;
+            overflow-x: hidden;
         }
 
-        .navbar {
-            background: linear-gradient(90deg, #050912, #0b1722, #15293a) !important;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
-            box-shadow: 0 4px 18px rgba(0,0,0,0.6);
+        /* ─── Keyframe Animations ─── */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .navbar-brand {
-            font-size: 1.6rem;
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulseGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(25, 102, 118, 0.28);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(25, 102, 118, 0);
+            }
+        }
+
+        @keyframes ragBar {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 100%;
+            }
+        }
+
+        @keyframes rotateSeal {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes typewriter {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 100%;
+            }
+        }
+
+        @keyframes caretBlink {
+
+            from,
+            to {
+                border-color: transparent;
+            }
+
+            50% {
+                border-color: var(--ocean);
+            }
+        }
+
+        @keyframes marquee {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        @keyframes borderSlideIn {
+            from {
+                height: 0;
+            }
+
+            to {
+                height: 100%;
+            }
+        }
+
+        /* ─── Sidebar ─── */
+        .lb-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-w);
+            height: 100vh;
+            background: var(--ocean);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .lb-sidebar__logo {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lb-sidebar__logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--teal-soft-20);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lb-sidebar__logo-icon svg {
+            color: var(--teal-soft);
+        }
+
+        .lb-sidebar__wordmark {
+            font-family: var(--font-display);
+            font-size: 1.65rem;
             font-weight: 700;
-            letter-spacing: 0.05em;
-            color: var(--accent-color) !important;
+            color: #fff;
+            letter-spacing: -0.01em;
+            line-height: 1;
         }
 
-        .navbar-brand i {
-            margin-right: 6px;
+        .lb-sidebar__wordmark span {
+            color: var(--teal-soft);
         }
 
-        .nav-link {
-            color: var(--text-light) !important;
+        .lb-nav {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .lb-nav__label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 12px 24px 6px;
+        }
+
+        .lb-nav__item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 24px;
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 400;
+            position: relative;
+            transition: var(--transition);
+            margin: 2px 12px;
+            border-radius: 10px;
+        }
+
+        .lb-nav__item svg {
+            width: 18px;
+            height: 18px;
+            color: var(--teal-soft);
+            flex-shrink: 0;
+        }
+
+        .lb-nav__item:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .lb-nav__item.active {
+            color: #fff;
+            background: rgba(72, 159, 181, 0.25);
             font-weight: 500;
-            margin-left: 0.75rem;
-            border-radius: 999px;
-            padding-inline: 1rem !important;
         }
 
-        .nav-link:hover,
-        .nav-link:focus {
-            background-color: rgba(212, 175, 55, 0.15);
-            color: var(--accent-color) !important;
+        .lb-nav__item.active::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 6px;
+            bottom: 6px;
+            width: 3px;
+            background: var(--teal-soft);
+            border-radius: 0 3px 3px 0;
+            animation: borderSlideIn 0.3s ease;
         }
 
-        .content-shell {
-            max-width: 1200px;
-            margin: 2.5rem auto 3.5rem;
-            padding-inline: 1rem;
+        .lb-nav__badge {
+            margin-left: auto;
+            font-size: 0.68rem;
+            font-weight: 600;
+            background: var(--teal-soft-20);
+            color: var(--teal-soft);
+            padding: 2px 8px;
+            border-radius: 99px;
         }
 
-        .content-wrapper {
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 28px 24px 32px;
-            box-shadow: 0 18px 45px rgba(0,0,0,0.45);
-            border: 1px solid rgba(15, 23, 42, 0.2);
+        .lb-sidebar__footer {
+            padding: 16px 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.10);
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
-        .content-header {
-            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-            padding-bottom: 0.75rem;
-            margin-bottom: 1.75rem;
-        }
-
-        .content-title {
-            font-size: 1.5rem;
-            font-weight: 650;
-            color: #111827;
-        }
-
-        .content-subtitle {
+        .lb-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--teal-soft-20);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--teal-soft);
+            font-weight: 600;
             font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .lb-sidebar__user-name {
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 500;
+        }
+
+        .lb-sidebar__user-role {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        /* ─── Main Layout ─── */
+        .lb-main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ─── Top Bar ─── */
+        .lb-topbar {
+            background: rgba(237, 231, 227, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--teal-mid-25);
+            padding: 14px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            transition: var(--transition);
+        }
+
+        .lb-topbar__breadcrumb {
+            font-size: 0.85rem;
+            color: var(--teal-mid);
+        }
+
+        .lb-topbar__breadcrumb span {
+            color: var(--ocean);
+            font-weight: 500;
+        }
+
+        .lb-topbar__actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .lb-topbar__health {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: var(--ocean);
+            background: var(--teal-soft-20);
+            padding: 5px 12px;
+            border-radius: 99px;
+        }
+
+        .lb-topbar__health-dot {
+            width: 7px;
+            height: 7px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* ─── Page Content ─── */
+        .lb-content {
+            padding: 44px 40px 60px;
+            flex: 1;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        /* ─── Alert / Messages ─── */
+        .lb-messages {
+            margin-bottom: 24px;
+        }
+
+        .lb-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: var(--radius-input);
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            animation: fadeUp 0.4s ease;
+        }
+
+        .lb-alert--success {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 3px solid #22c55e;
+            color: #166534;
+        }
+
+        .lb-alert--error {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .lb-alert--info {
+            background: var(--teal-soft-20);
+            border-left: 3px solid var(--teal-mid);
+            color: var(--ocean);
+        }
+
+        .lb-alert--warning {
+            background: rgba(234, 179, 8, 0.10);
+            border-left: 3px solid #ca8a04;
+            color: #7c5700;
+        }
+
+        .lb-alert__close {
+            margin-left: auto;
+            cursor: pointer;
+            opacity: 0.6;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        /* ─── Cards ─── */
+        .lb-card {
+            background: #fff;
+            border: 1px solid var(--teal-mid-25);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .lb-card:hover {
+            box-shadow: var(--shadow-lift);
+            transform: translateY(-2px);
+        }
+
+        .lb-card--parchment {
+            background: var(--parchment);
+        }
+
+        .lb-card--ocean {
+            background: var(--ocean);
+            color: #fff;
+        }
+
+        .lb-card__inner {
+            padding: 32px;
+        }
+
+        .lb-card__inner--sm {
+            padding: 20px 24px;
+        }
+
+        /* ─── Buttons ─── */
+        .lb-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 26px;
+            border-radius: var(--radius-pill);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: var(--transition);
+            border: none;
+            white-space: nowrap;
+        }
+
+        .lb-btn svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .lb-btn--primary {
+            background: var(--ocean);
+            color: #fff;
+        }
+
+        .lb-btn--primary:hover {
+            background: #145a68;
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(25, 102, 118, 0.35);
+            color: #fff;
+        }
+
+        .lb-btn--secondary {
+            background: transparent;
+            color: var(--teal-mid);
+            border: 1.5px solid var(--teal-mid);
+        }
+
+        .lb-btn--secondary:hover {
+            background: var(--teal-soft-20);
+            color: var(--ocean);
+            border-color: var(--ocean);
+        }
+
+        .lb-btn--ghost {
+            background: transparent;
+            color: var(--ocean);
+            border: 1.5px solid rgba(25, 102, 118, 0.3);
+        }
+
+        .lb-btn--ghost:hover {
+            background: var(--ocean-08);
+            border-color: var(--ocean);
+        }
+
+        .lb-btn--sm {
+            padding: 7px 16px;
+            font-size: 0.82rem;
+        }
+
+        .lb-btn--lg {
+            padding: 14px 36px;
+            font-size: 1rem;
+        }
+
+        .lb-btn--full {
+            width: 100%;
+        }
+
+        /* ─── Form Inputs ─── */
+        .lb-form-group {
+            margin-bottom: 22px;
+        }
+
+        .lb-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ocean);
+            margin-bottom: 8px;
+        }
+
+        .lb-input,
+        .lb-textarea,
+        .lb-select {
+            width: 100%;
+            background: var(--parchment);
+            border: 1.5px solid rgba(130, 192, 204, 0.4);
+            border-radius: var(--radius-input);
+            padding: 12px 16px;
+            font-family: var(--font-body);
+            font-size: 0.92rem;
+            color: #3d2e28;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            outline: none;
+        }
+
+        .lb-textarea {
+            resize: vertical;
+            min-height: 130px;
+            line-height: 1.7;
+        }
+
+        .lb-input:focus,
+        .lb-textarea:focus,
+        .lb-select:focus {
+            border-color: var(--teal-mid);
+            box-shadow: 0 0 0 4px rgba(72, 159, 181, 0.12);
+            background: #fff;
+        }
+
+        .lb-input::placeholder,
+        .lb-textarea::placeholder {
+            color: #b0a49f;
+        }
+
+        .lb-hint {
+            font-size: 0.8rem;
+            color: #9c8c84;
+            margin-top: 6px;
+        }
+
+        /* ─── Tags / Pills ─── */
+        .lb-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .lb-tag--teal {
+            background: var(--teal-soft-20);
+            color: var(--ocean);
+        }
+
+        .lb-tag--ocean {
+            background: var(--ocean);
+            color: #fff;
+        }
+
+        .lb-tag--mid {
+            background: rgba(72, 159, 181, 0.15);
+            color: var(--teal-mid);
+        }
+
+        .lb-tag--muted {
+            background: rgba(130, 192, 204, 0.12);
+            color: #7a6960;
+        }
+
+        /* ─── Section Headings ─── */
+        .lb-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--teal-soft);
+            margin-bottom: 8px;
+        }
+
+        .lb-heading {
+            font-family: var(--font-display);
+            font-size: clamp(1.6rem, 3vw, 2.6rem);
+            font-weight: 700;
+            color: var(--ocean);
+            line-height: 1.2;
+        }
+
+        .lb-subtext {
+            font-size: 1rem;
+            color: #7a6960;
+            line-height: 1.7;
+            max-width: 560px;
+        }
+
+        /* ─── Divider ─── */
+        .lb-divider {
+            height: 1px;
+            background: var(--teal-soft-30);
+            border: none;
+            margin: 28px 0;
+        }
+
+        /* ─── Progress Bar (RAG) ─── */
+        .lb-progress {
+            height: 4px;
+            background: rgba(130, 192, 204, 0.2);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .lb-progress__bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--teal-soft), var(--teal-mid));
+            border-radius: 99px;
+            animation: ragBar 2.5s ease-in-out forwards;
+        }
+
+        /* ─── Agent Status Pill ─── */
+        .lb-agent-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .lb-agent-pill--pending {
+            background: rgba(156, 163, 175, 0.15);
             color: #6b7280;
         }
 
-        .btn-primary {
-            background: var(--accent-color);
-            border-color: var(--accent-color);
-            color: #111827;
+        .lb-agent-pill--active {
+            background: rgba(72, 159, 181, 0.18);
+            color: var(--teal-mid);
+        }
+
+        .lb-agent-pill--done {
+            background: rgba(34, 197, 94, 0.12);
+            color: #16a34a;
+        }
+
+        .lb-agent-pill__dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .lb-agent-pill--active .lb-agent-pill__dot {
+            animation: pulseGlow 1.4s ease-in-out infinite;
+        }
+
+        /* ─── Loading Overlay ─── */
+        #lb-loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(237, 231, 227, 0.95);
+            backdrop-filter: blur(14px);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 36px;
+        }
+
+        .lb-loader__title {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--ocean);
             font-weight: 600;
-            border-radius: 999px;
-            padding: 0.55rem 1.5rem;
         }
 
-        .btn-primary:hover {
-            background: #f1d67a;
-            border-color: #f1d67a;
-            color: #111827;
-            transform: translateY(-1px);
-            box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+        .lb-loader__steps {
+            display: flex;
+            gap: 32px;
         }
 
-        .btn-outline-light {
-            border-radius: 999px;
+        .lb-loader__step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0.3;
+            transition: all 0.4s ease;
         }
 
-        .alert {
-            border-radius: 12px;
-            border-width: 0;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        .lb-loader__step.active {
+            opacity: 1;
         }
 
-        footer {
-            background: #050912;
-            color: var(--text-light);
-            padding: 18px 0;
-            border-top: 1px solid rgba(31, 41, 55, 0.9);
+        .lb-loader__step.active .lb-loader__step-icon {
+            animation: pulseGlow 1.2s ease-in-out infinite;
+            border-color: var(--teal-mid);
         }
 
-        footer small {
-            color: #9ca3af;
+        .lb-loader__step-icon {
+            width: 54px;
+            height: 54px;
+            border: 2px solid var(--teal-soft);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--parchment);
+        }
+
+        .lb-loader__step-icon svg {
+            color: var(--ocean);
+        }
+
+        .lb-loader__step-label {
+            font-size: 0.8rem;
+            color: var(--ocean);
+            font-weight: 500;
+        }
+
+        .lb-loader__progress {
+            width: 360px;
+        }
+
+        /* ─── Seal Spinner ─── */
+        .lb-seal-spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid var(--teal-soft-30);
+            border-top-color: var(--ocean);
+            border-radius: 50%;
+            animation: rotateSeal 0.9s linear infinite;
+        }
+
+        /* ─── Footer ─── */
+        .lb-footer {
+            background: var(--ocean);
+            color: rgba(255, 255, 255, 0.75);
+            padding: 48px 40px 24px;
+        }
+
+        .lb-footer__grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 36px;
+        }
+
+        .lb-footer__brand-name {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .lb-footer__brand-tag {
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .lb-footer__col-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 14px;
+        }
+
+        .lb-footer__link {
+            display: block;
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+
+        .lb-footer__link:hover {
+            color: var(--teal-soft);
+        }
+
+        .lb-footer__divider {
+            height: 1px;
+            background: rgba(72, 159, 181, 0.35);
+            margin-bottom: 20px;
+        }
+
+        .lb-footer__bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .lb-footer__copy {
+            font-size: 0.78rem;
+        }
+
+        .lb-footer__powered {
+            font-size: 0.75rem;
+            color: var(--teal-soft);
+        }
+
+        /* ─── Utility ─── */
+        .text-ocean {
+            color: var(--ocean);
+        }
+
+        .text-teal {
+            color: var(--teal-mid);
+        }
+
+        .text-soft {
+            color: var(--teal-soft);
+        }
+
+        .text-muted-warm {
+            color: #9c8c84;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+        }
+
+        .display-font {
+            font-family: var(--font-display);
+        }
+
+        .fade-up {
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .fade-up-1 {
+            animation: fadeUp 0.5s 0.1s ease both;
+        }
+
+        .fade-up-2 {
+            animation: fadeUp 0.5s 0.2s ease both;
+        }
+
+        .fade-up-3 {
+            animation: fadeUp 0.5s 0.3s ease both;
+        }
+
+        /* ─── Responsive: Mobile ─── */
+        @media (max-width: 768px) {
+            .lb-sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                flex-direction: row;
+            }
+
+            .lb-sidebar__logo {
+                padding: 14px 16px;
+                flex: 1;
+            }
+
+            .lb-nav {
+                display: none;
+            }
+
+            .lb-sidebar__footer {
+                display: none;
+            }
+
+            .lb-main {
+                margin-left: 0;
+            }
+
+            .lb-content {
+                padding: 20px 16px 40px;
+            }
+
+            .lb-topbar {
+                padding: 10px 16px;
+            }
+
+            .lb-footer__grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .lb-loader__steps {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+
+        @media (max-width: 1024px) and (min-width: 769px) {
+            :root {
+                --sidebar-w: 220px;
+            }
+
+            .lb-content {
+                padding: 32px 28px 48px;
+            }
         }
     </style>
-
     {% block extra_css %}{% endblock %}
 </head>
+
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container-fluid px-4">
-        <a class="navbar-brand" href="{% url 'core:home' %}">
-            <i class="bi bi-balance-scale"></i> LexiBot
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'core:home' %}">Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'core:query' %}">Ask Query</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'core:generate_document' %}">Generate Document</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'documents:list' %}">My Documents</a>
-                </li>
-                <li class="nav-item ms-lg-2">
-                    <a class="nav-link btn btn-outline-light btn-sm px-3" href="{% url 'admin:index' %}">
-                        <i class="bi bi-shield-lock"></i> Admin
-                    </a>
-                </li>
-            </ul>
+    <!-- ══ SIDEBAR ══ -->
+    <aside class="lb-sidebar">
+        <div class="lb-sidebar__logo">
+            <div class="lb-sidebar__logo-icon">
+                <i data-lucide="scale" style="width:18px;height:18px;"></i>
+            </div>
+            <span class="lb-sidebar__wordmark">Lexi<span>Bot</span></span>
         </div>
-    </div>
-</nav>
 
-<!-- Messages + content shell -->
-<div class="content-shell">
-    {% if messages %}
-        <div class="mb-3">
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <nav class="lb-nav">
+            <div class="lb-nav__label">Workspace</div>
+            <a href="{% url 'core:home' %}" class="lb-nav__item {% block nav_home %}{% endblock %}">
+                <i data-lucide="layout-dashboard"></i> Dashboard
+            </a>
+            <a href="{% url 'core:query' %}" class="lb-nav__item {% block nav_query %}{% endblock %}">
+                <i data-lucide="message-square-text"></i> Ask a Query
+            </a>
+            <a href="{% url 'core:generate_document' %}" class="lb-nav__item {% block nav_gendoc %}{% endblock %}">
+                <i data-lucide="file-pen-line"></i> Draft Document
+            </a>
+
+            <div class="lb-nav__label" style="margin-top:10px;">Library</div>
+            <a href="{% url 'documents:list' %}" class="lb-nav__item {% block nav_docs %}{% endblock %}">
+                <i data-lucide="folder-open"></i> My Documents
+                <span class="lb-nav__badge">New</span>
+            </a>
+
+            <div class="lb-nav__label" style="margin-top:10px;">System</div>
+            <a href="{% url 'core:health' %}" class="lb-nav__item {% block nav_health %}{% endblock %}">
+                <i data-lucide="activity"></i> Health Check
+            </a>
+            <a href="{% url 'admin:index' %}" class="lb-nav__item">
+                <i data-lucide="shield"></i> Admin
+            </a>
+        </nav>
+
+        <div class="lb-sidebar__footer">
+            <div class="lb-avatar">L</div>
+            <div>
+                <div class="lb-sidebar__user-name">Legal User</div>
+                <div class="lb-sidebar__user-role">LexiBot Workspace</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ══ MAIN PANEL ══ -->
+    <div class="lb-main">
+
+        <!-- Top Bar -->
+        <header class="lb-topbar">
+            <div class="lb-topbar__breadcrumb">
+                LexiBot &rsaquo; <span>{% block breadcrumb %}Dashboard{% endblock %}</span>
+            </div>
+            <div class="lb-topbar__actions">
+                <div class="lb-topbar__health">
+                    <span class="lb-topbar__health-dot"></span>
+                    All Systems Operational
                 </div>
+                <a href="{% url 'core:query' %}" class="lb-btn lb-btn--primary lb-btn--sm">
+                    <i data-lucide="plus-circle"></i> New Query
+                </a>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% if messages %}
+        <div class="lb-messages" style="padding: 16px 40px 0;">
+            {% for message in messages %}
+            <div
+                class="lb-alert lb-alert--{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}">
+                <span>{{ message }}</span>
+                <button class="lb-alert__close" onclick="this.parentElement.remove()">✕</button>
+            </div>
             {% endfor %}
         </div>
-    {% endif %}
+        {% endif %}
 
-    <div class="content-wrapper">
-        {% block content %}{% endblock %}
+        <!-- Page Content -->
+        <main class="lb-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="lb-footer">
+            <div class="lb-footer__grid">
+                <div>
+                    <div class="lb-footer__brand-name">LexiBot</div>
+                    <div class="lb-footer__brand-tag">
+                        AI-powered legal intelligence for Indian law, built on a three-agent reasoning pipeline grounded
+                        in authentic legal sources.
+                    </div>
+                </div>
+                <div>
+                    <div class="lb-footer__col-title">Product</div>
+                    <a href="{% url 'core:query' %}" class="lb-footer__link">Ask a Query</a>
+                    <a href="{% url 'core:generate_document' %}" class="lb-footer__link">Draft Document</a>
+                    <a href="{% url 'documents:list' %}" class="lb-footer__link">My Documents</a>
+                </div>
+                <div>
+                    <div class="lb-footer__col-title">System</div>
+                    <a href="{% url 'core:health' %}" class="lb-footer__link">Health API</a>
+                    <a href="{% url 'admin:index' %}" class="lb-footer__link">Admin Panel</a>
+                </div>
+            </div>
+            <div class="lb-footer__divider"></div>
+            <div class="lb-footer__bar">
+                <span class="lb-footer__copy">&copy; 2025 LexiBot — Final Year Project</span>
+                <span class="lb-footer__powered">Powered by LangChain &middot; Gemini &middot; Groq &middot;
+                    FAISS</span>
+            </div>
+        </footer>
+
+    </div><!-- /.lb-main -->
+
+    <!-- ══ LOADING OVERLAY ══ -->
+    <div id="lb-loading-overlay">
+        <div class="lb-loader__title">Reasoning through your query…</div>
+        <div class="lb-loader__steps">
+            <div class="lb-loader__step" id="lb-step-1">
+                <div class="lb-loader__step-icon"><i data-lucide="search" style="width:22px;height:22px;"></i></div>
+                <div class="lb-loader__step-label">1 · Query Analyst</div>
+            </div>
+            <div class="lb-loader__step" id="lb-step-2">
+                <div class="lb-loader__step-icon"><i data-lucide="book-open" style="width:22px;height:22px;"></i></div>
+                <div class="lb-loader__step-label">2 · RAG Retriever</div>
+            </div>
+            <div class="lb-loader__step" id="lb-step-3">
+                <div class="lb-loader__step-icon"><i data-lucide="file-text" style="width:22px;height:22px;"></i></div>
+                <div class="lb-loader__step-label">3 · Document Drafter</div>
+            </div>
+        </div>
+        <div class="lb-loader__progress">
+            <div class="lb-progress">
+                <div class="lb-progress__bar" style="animation-duration:8s;"></div>
+            </div>
+        </div>
+        <div style="font-size:0.82rem; color:var(--teal-mid);">Retrieving from legal corpus &amp; generating response…
+        </div>
     </div>
-</div>
 
-<footer class="text-center">
-    <div class="container">
-        <p class="mb-1">&copy; 2025 LexiBot - AI-Powered Legal Assistant | Final Year Project</p>
-        <small>Powered by Google Gemini 2.0 Flash &amp; LangChain</small>
-    </div>
-</footer>
+    <!-- ══ SCRIPTS ══ -->
+    <script>
+        // Init Lucide icons
+        lucide.createIcons();
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-{% block extra_js %}{% endblock %}
+        // Loading overlay on form submit
+        document.addEventListener('DOMContentLoaded', function () {
+            const overlay = document.getElementById('lb-loading-overlay');
+            const step1 = document.getElementById('lb-step-1');
+            const step2 = document.getElementById('lb-step-2');
+            const step3 = document.getElementById('lb-step-3');
+
+            document.querySelectorAll('form').forEach(function (form) {
+                form.addEventListener('submit', function () {
+                    overlay.style.display = 'flex';
+                    setTimeout(() => step1.classList.add('active'), 400);
+                    setTimeout(() => step2.classList.add('active'), 2400);
+                    setTimeout(() => step3.classList.add('active'), 4800);
+                });
+            });
+
+            // Topbar frosted glass effect on scroll
+            const topbar = document.querySelector('.lb-topbar');
+            window.addEventListener('scroll', function () {
+                if (window.scrollY > 10) {
+                    topbar.style.boxShadow = '0 2px 16px rgba(25,102,118,0.10)';
+                } else {
+                    topbar.style.boxShadow = 'none';
+                }
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
 </body>
+
 </html>

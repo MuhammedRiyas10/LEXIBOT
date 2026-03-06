@@ -5,7 +5,7 @@ Analyzes user queries and extracts information from documents
 from .base_agent import BaseAgent
 from services.pdf_service import PDFService
 from services.ocr_service import OCRService
-from .prompts import QUERY_ANALYZER_SYSTEM_PROMPT, INTENT_ANALYSIS_PROMPT
+from .prompts import QUERY_ANALYZER_SYSTEM_PROMPT, INTENT_ANALYSIS_PROMPT, MISSING_INFO_PROMPT
 import time
 import logging
 from django.conf import settings
@@ -114,29 +114,94 @@ class QueryAnalyzerAgent(BaseAgent):
         except Exception as e:
             logger.error(f"Intent analysis error: {str(e)}")
             return None
+
+    def analyze_requirements(self, query, document_type, context=""):
+        """
+        Analyze if any required fields are missing for the document type.
+        returns: { 'is_complete': bool, 'missing_fields': [] }
+        """
+        try:
+            logger.info(f"Analyzing requirements for {document_type}")
+            prompt = MISSING_INFO_PROMPT.format(
+                query=query,
+                document_type=document_type,
+                context=context
+            )
+            
+            response = self.llm.generate_json(
+                prompt=prompt,
+                system_prompt=QUERY_ANALYZER_SYSTEM_PROMPT
+            )
+            
+            if response['success'] and response.get('parsed'):
+                return response['parsed']
+            else:
+                logger.warning("Failed to parse requirements analysis JSON")
+                return {'is_complete': True, 'missing_fields': []} # Fail open to avoid blocking
+                
+        except Exception as e:
+            logger.error(f"Requirements analysis error: {str(e)}")
+            return {'is_complete': True, 'missing_fields': []}
+
     
     def _process_document(self, document):
         """Process uploaded document based on type"""
         try:
-            doc_path = document.path
-            file_extension = document.name.split('.')[-1].lower()
+            doc_path = None
+            
+            # Handle different document types
+            if isinstance(document, str):
+                doc_path = document
+                filename = document.split('/')[-1]
+            elif hasattr(document, 'path'):
+                # Django FieldFile or temporary file with path
+                doc_path = document.path
+                filename = document.name
+            else:
+                # InMemoryUploadedFile or similar without path
+                # We need to save it temporarily
+                import os
+                import tempfile
+                from django.core.files.storage import default_storage
+                
+                logger.warning("Received document without path. Saving to temp file.")
+                
+                # Create a temp file
+                fd, temp_path = tempfile.mkstemp()
+                with os.fdopen(fd, 'wb') as tmp:
+                    for chunk in document.chunks():
+                        tmp.write(chunk)
+                doc_path = temp_path
+                filename = document.name
+            
+            file_extension = filename.split('.')[-1].lower()
+            
+            logger.info(f"Processing document: {filename} at {doc_path} (Type: {file_extension})")
             
             result = {
                 'document_type': None,
                 'extracted_content': None,
                 'metadata': {}
             }
+
             
             # PDF Processing
             if file_extension == 'pdf':
                 result['document_type'] = 'PDF'
                 pdf_result = PDFService.extract_text(doc_path)
                 
-                if pdf_result['success']:
+                if pdf_result['success'] and pdf_result['text'] and len(pdf_result['text'].strip()) > 50:
                     result['extracted_content'] = pdf_result['text']
                     result['metadata']['page_count'] = pdf_result['page_count']
                 else:
-                    result['metadata']['error'] = pdf_result['error']
+                    # Fallback to OCR if text extraction failed or returned too little text (scanned PDF)
+                    logger.warning(f"PDF extraction yielded empty/low text. Attempting OCR for {doc_path}")
+                    # Note: Ideally we'd convert PDF to image here. 
+                    # For now, let's report the error or try a 'force_ocr' flag if PDFService supports it.
+                    # Since PDFService doesn't have OCR built-in yet, we'll mark it as failed text extraction but try to recover.
+                    result['metadata']['error'] = pdf_result.get('error', 'Empty text content - possibly scanned')
+                    result['metadata']['needs_ocr'] = True
+
             
             # Image Processing (OCR)
             elif file_extension in ['png', 'jpg', 'jpeg']:

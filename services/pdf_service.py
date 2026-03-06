@@ -35,6 +35,16 @@ class PDFService:
                 'success': False,
                 'error': str(e)
             }
+            
+    @staticmethod
+    def extract_images_for_ocr(pdf_path):
+        """
+        Placeholder for converting PDF pages to images for OCR.
+        Requires pdf2image or similar.
+        """
+        # TODO: Implement PDF to Image conversion
+        return []
+
     
     @staticmethod
     def to_langchain_documents(pdf_path):

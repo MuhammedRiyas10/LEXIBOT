@@ -1,130 +1,390 @@
 {% extends 'base.html' %}
 
-{% block title %}LexiBot - AI Legal Assistant{% endblock %}
+{% block title %}Dashboard — LexiBot{% endblock %}
+{% block nav_home %}active{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .home-hero {
+        background: linear-gradient(135deg, #fff 60%, rgba(130, 192, 204, 0.12) 100%);
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 48px 44px;
+        margin-bottom: 36px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-card);
+    }
+
+    .home-hero::after {
+        content: '';
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(130, 192, 204, 0.18) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .home-hero__eyebrow {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--teal-soft);
+        margin-bottom: 10px;
+    }
+
+    .home-hero__heading {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 700;
+        color: var(--ocean);
+        line-height: 1.15;
+        margin-bottom: 14px;
+    }
+
+    .home-hero__sub {
+        color: #7a6960;
+        max-width: 520px;
+        margin-bottom: 28px;
+    }
+
+    .home-hero__actions {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    /* Stats Row */
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 36px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 24px 28px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        box-shadow: var(--shadow-card);
+        transition: var(--transition);
+    }
+
+    .stat-card:hover {
+        box-shadow: var(--shadow-lift);
+        transform: translateY(-2px);
+    }
+
+    .stat-card__icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: var(--teal-soft-20);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .stat-card__icon svg {
+        color: var(--teal-mid);
+        width: 22px;
+        height: 22px;
+    }
+
+    .stat-card__val {
+        font-family: var(--font-display);
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--ocean);
+        line-height: 1;
+    }
+
+    .stat-card__label {
+        font-size: 0.8rem;
+        color: #9c8c84;
+        margin-top: 3px;
+    }
+
+    /* Action Cards */
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 36px;
+    }
+
+    .action-card {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 32px 28px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        box-shadow: var(--shadow-card);
+        transition: var(--transition);
+        text-decoration: none;
+    }
+
+    .action-card:hover {
+        box-shadow: var(--shadow-lift);
+        transform: translateY(-4px);
+        border-color: var(--teal-mid);
+    }
+
+    .action-card__icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 16px;
+        background: var(--teal-soft-20);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .action-card__icon svg {
+        width: 28px;
+        height: 28px;
+        color: var(--teal-mid);
+    }
+
+    .action-card__title {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ocean);
+    }
+
+    .action-card__desc {
+        font-size: 0.85rem;
+        color: #9c8c84;
+        line-height: 1.6;
+    }
+
+    .action-card--ocean {
+        background: var(--ocean);
+        border-color: transparent;
+    }
+
+    .action-card--ocean .action-card__icon {
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    .action-card--ocean .action-card__icon svg {
+        color: #fff;
+    }
+
+    .action-card--ocean .action-card__title {
+        color: #fff;
+    }
+
+    .action-card--ocean .action-card__desc {
+        color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Architecture strip */
+    .arch-strip {
+        background: #fff;
+        border: 1px solid var(--teal-mid-25);
+        border-radius: var(--radius-card);
+        padding: 28px 32px;
+        box-shadow: var(--shadow-card);
+    }
+
+    .arch-strip__title {
+        font-family: var(--font-display);
+        font-weight: 700;
+        color: var(--ocean);
+        margin-bottom: 20px;
+        font-size: 1.2rem;
+    }
+
+    .arch-agents {
+        display: flex;
+        gap: 0;
+        align-items: stretch;
+    }
+
+    .arch-agent {
+        flex: 1;
+        text-align: center;
+        padding: 20px 16px;
+        border-right: 1px solid var(--teal-soft-30);
+    }
+
+    .arch-agent:last-child {
+        border-right: none;
+    }
+
+    .arch-agent__num {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--teal-soft);
+        margin-bottom: 8px;
+    }
+
+    .arch-agent__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--teal-soft-20);
+        margin: 0 auto 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .arch-agent__icon svg {
+        color: var(--ocean);
+        width: 20px;
+        height: 20px;
+    }
+
+    .arch-agent__name {
+        font-weight: 600;
+        color: var(--ocean);
+        margin-bottom: 6px;
+        font-size: 0.92rem;
+    }
+
+    .arch-agent__desc {
+        font-size: 0.78rem;
+        color: #9c8c84;
+        line-height: 1.5;
+    }
+
+    @media(max-width:768px) {
+        .stat-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .arch-agents {
+            flex-direction: column;
+        }
+
+        .arch-agent {
+            border-right: none;
+            border-bottom: 1px solid var(--teal-soft-30);
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="content-header text-center mb-4">
-    <h1 class="content-title mb-2">
-        <span class="text-warning me-2"><i class="bi bi-balance-scale"></i></span>
-        Welcome to LexiBot
+
+<!-- Hero Banner -->
+<div class="home-hero fade-up">
+    <div class="home-hero__eyebrow">Indian Legal Intelligence · Multi-Agent AI</div>
+    <h1 class="home-hero__heading">
+        What legal matter<br>can we resolve today?
     </h1>
-    <p class="content-subtitle mb-1">
-        AI‑powered legal information and document generator for everyday Indian users and startups.
+    <p class="home-hero__sub">
+        LexiBot's three-agent reasoning pipeline — powered by Groq, Gemini &amp; FAISS RAG — delivers clause-level legal
+        analysis grounded in authentic Indian law.
     </p>
-    <p class="small text-muted mb-0">
-        Multi‑agent pipeline with RAG over Indian legal corpus to make law more accessible.
-    </p>
+    <div class="home-hero__actions">
+        <a href="{% url 'core:query' %}" class="lb-btn lb-btn--primary lb-btn--lg">
+            <i data-lucide="message-square-text"></i> Ask a Query
+        </a>
+        <a href="{% url 'core:generate_document' %}" class="lb-btn lb-btn--secondary lb-btn--lg">
+            <i data-lucide="file-pen-line"></i> Draft Document
+        </a>
+    </div>
 </div>
 
-<div class="row g-4 mb-4">
-    <!-- Ask Query -->
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body text-center p-4">
-                <div class="mb-3 fs-1 text-warning">🔍</div>
-                <h5 class="fw-semibold mb-2">Query analysis</h5>
-                <p class="text-muted small mb-3">
-                    Ask your legal doubts in simple English and get clear explanations with clause‑level insights.
-                </p>
-                <a href="{% url 'core:query' %}" class="btn btn-primary">
-                    <i class="bi bi-chat-text me-1"></i> Ask query
-                </a>
-            </div>
+<!-- Stats Row -->
+<div class="stat-grid">
+    <div class="stat-card fade-up-1">
+        <div class="stat-card__icon"><i data-lucide="message-circle"></i></div>
+        <div>
+            <div class="stat-card__val">{{ total_queries }}</div>
+            <div class="stat-card__label">Queries Processed</div>
         </div>
     </div>
-
-    <!-- Generate Document -->
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body text-center p-4">
-                <div class="mb-3 fs-1 text-warning">📄</div>
-                <h5 class="fw-semibold mb-2">Document generation</h5>
-                <p class="text-muted small mb-3">
-                    Draft NDAs, rental agreements, legal notices and custom documents tailored to your scenario.
-                </p>
-                <a href="{% url 'core:generate_document' %}" class="btn btn-primary">
-                    <i class="bi bi-file-earmark-plus me-1"></i> Generate document
-                </a>
-            </div>
+    <div class="stat-card fade-up-2">
+        <div class="stat-card__icon"><i data-lucide="file-text"></i></div>
+        <div>
+            <div class="stat-card__val">{{ total_documents }}</div>
+            <div class="stat-card__label">Documents Generated</div>
         </div>
     </div>
-
-    <!-- RAG / Tech -->
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body text-center p-4">
-                <div class="mb-3 fs-1 text-warning">💡</div>
-                <h5 class="fw-semibold mb-2">RAG‑powered insights</h5>
-                <p class="text-muted small mb-3">
-                    Retrieval‑Augmented Generation over curated Indian legal content for grounded, context‑aware answers.
-                </p>
-                <span class="badge rounded-pill bg-dark text-light px-3 py-2">
-                    Django · LangChain · Gemini 2.5 · Groq
-                </span>
-            </div>
+    <div class="stat-card fade-up-3">
+        <div class="stat-card__icon"><i data-lucide="cpu"></i></div>
+        <div>
+            <div class="stat-card__val">{{ total_agent_executions }}</div>
+            <div class="stat-card__label">Agent Executions</div>
         </div>
     </div>
 </div>
 
-<!-- Stats -->
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center py-3">
-            <div class="card-body">
-                <div class="text-muted small text-uppercase mb-1">Queries processed</div>
-                <div class="fs-3 fw-semibold text-primary">{{ total_queries }}</div>
-            </div>
-        </div>
+<!-- Action Cards -->
+<div class="action-grid">
+    <a href="{% url 'core:query' %}" class="action-card fade-up-1">
+        <div class="action-card__icon"><i data-lucide="search"></i></div>
+        <div class="action-card__title">Query Analysis</div>
+        <div class="action-card__desc">Ask any legal question in plain English and receive a clause-level explanation
+            grounded in Indian law.</div>
+    </a>
+    <a href="{% url 'core:generate_document' %}" class="action-card action-card--ocean fade-up-2">
+        <div class="action-card__icon"><i data-lucide="file-pen-line"></i></div>
+        <div class="action-card__title">Draft Document</div>
+        <div class="action-card__desc">Generate NDAs, rental agreements, and legal notices tailored to your specific
+            situation.</div>
+    </a>
+    <a href="{% url 'documents:list' %}" class="action-card fade-up-3">
+        <div class="action-card__icon"><i data-lucide="folder-open"></i></div>
+        <div class="action-card__title">My Documents</div>
+        <div class="action-card__desc">Review, copy, or download all previously generated legal documents from your
+            personal library.</div>
+    </a>
+</div>
+
+<!-- Agent Architecture -->
+<div class="arch-strip fade-up">
+    <div class="arch-strip__title">
+        <i data-lucide="git-fork" style="width:18px;height:18px;vertical-align:-3px;color:var(--teal-mid);"></i>
+        Three-Agent Reasoning Pipeline
     </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center py-3">
-            <div class="card-body">
-                <div class="text-muted small text-uppercase mb-1">Documents generated</div>
-                <div class="fs-3 fw-semibold text-primary">{{ total_documents }}</div>
-            </div>
+    <div class="arch-agents">
+        <div class="arch-agent">
+            <div class="arch-agent__num">Agent 01</div>
+            <div class="arch-agent__icon"><i data-lucide="scan-search"></i></div>
+            <div class="arch-agent__name">Query Analyst</div>
+            <div class="arch-agent__desc">Decodes intent, classifies document type, and extracts key entities from
+                uploaded files using PDF/OCR services.</div>
         </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm text-center py-3">
-            <div class="card-body">
-                <div class="text-muted small text-uppercase mb-1">AI agents</div>
-                <div class="fs-3 fw-semibold text-primary">3</div>
-            </div>
+        <div class="arch-agent">
+            <div class="arch-agent__num">Agent 02</div>
+            <div class="arch-agent__icon"><i data-lucide="book-open-check"></i></div>
+            <div class="arch-agent__name">RAG Retriever</div>
+            <div class="arch-agent__desc">Queries the FAISS legal corpus using HuggingFace embeddings, synthesises
+                retrieved chunks with Groq/Gemini reasoning.</div>
+        </div>
+        <div class="arch-agent">
+            <div class="arch-agent__num">Agent 03</div>
+            <div class="arch-agent__icon"><i data-lucide="pen-line"></i></div>
+            <div class="arch-agent__name">Document Drafter</div>
+            <div class="arch-agent__desc">Applies the appropriate legal template, incorporates best practices from the
+                knowledge base, and generates the final document.</div>
         </div>
     </div>
 </div>
 
-<!-- Architecture -->
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-        <h5 class="fw-semibold mb-3">
-            <i class="bi bi-diagram-3 me-2 text-warning"></i>
-            System architecture overview
-        </h5>
-        <div class="row small">
-            <div class="col-md-4 mb-3">
-                <div class="fw-semibold mb-1">Agent 1 – Query Analyzer</div>
-                <p class="text-muted mb-0">
-                    Understands user intent, extracts key entities and decides whether it is Q&A or document generation.
-                </p>
-            </div>
-            <div class="col-md-4 mb-3">
-                <div class="fw-semibold mb-1">Agent 2 – Processor (RAG)</div>
-                <p class="text-muted mb-0">
-                    Retrieves relevant clauses and concepts from the legal corpus and reasons with the LLM.
-                </p>
-            </div>
-            <div class="col-md-4 mb-3">
-                <div class="fw-semibold mb-1">Agent 3 – Formator</div>
-                <p class="text-muted mb-0">
-                    Produces a clean, structured answer or legal draft in simple English with Indian legal context.
-                </p>
-            </div>
-        </div>
-        <hr class="my-3">
-        <p class="small text-muted mb-0">
-            <span class="fw-semibold">Stack:</span> Django · LangChain · Groq · Google Gemini 2.5 Flash · FAISS vector store · Bootstrap 5.
-        </p>
-    </div>
-</div>
 {% endblock %}

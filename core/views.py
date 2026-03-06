@@ -38,30 +38,46 @@ def query_view(request):
             return render(request, 'core/query.html')
 
         try:
-            # 1) create Query row – note status
+            # 1) Determine action and handle file
+            action = request.POST.get('action')
+            
+            # Logic: If query_only, explicitly ignore uploaded file
+            if action == 'query_only':
+                uploaded_file = None
+            
+            # 2) create Query row
             query = Query.objects.create(
                 query_text=query_text,
+                uploaded_document=uploaded_file, # Save file if present (even if ignored for processing, good for audit)
                 status='PROCESSING'
             )
 
-            # 2) prepare input for orchestrator
+            # 3) prepare input for orchestrator
             orchestrator = AgentOrchestrator()
             input_data = {
                 'query': query_text,
                 'query_id': str(query.id)
             }
+            
+            # Pass document to agent ONLY if we are NOT in query_only mode
+            # Fix: Pass the actual file path from the saved Query model, not the raw uploaded_file object
             if uploaded_file:
-                input_data['document'] = uploaded_file
+                # Ensure the file is actually on disk (Django saves it when creating the Query object)
+                if query.uploaded_document and hasattr(query.uploaded_document, 'path'):
+                    input_data['document'] = query.uploaded_document
+                else:
+                    # Fallback for some storage backends (though local FS should have path)
+                    input_data['document'] = uploaded_file
 
-            # 3) call orchestrator
-            logger.info(f"Processing query {query.id}: {query_text[:50]}...")
+
+            # 4) call orchestrator
+            logger.info(f"Processing query {query.id} (Action: {action}): {query_text[:50]}...")
             result = orchestrator.process_query(input_data)
 
-            # 4) log full result so you can see its structure in terminal
+            # 5) log result
             logger.info(f"Orchestrator result for query {query.id}: {result}")
 
-            # 5) save final answer into Query.response
-            #    (try common keys; if none, fall back to string(result))
+            # 6) save final answer
             agent2 = result.get('agent2_result', {}) or {}
             final_answer = (
                 agent2.get('processed_content')
@@ -75,6 +91,19 @@ def query_view(request):
             query.response = final_answer
             query.status = 'COMPLETED'
             query.save()
+            
+            # 7) If action was 'query_with_doc', auto-generate a Document entry
+            if action == 'query_with_doc' and query.response:
+                try:
+                    GeneratedDocument.objects.create(
+                        query=query,
+                        template_type='CUSTOM', # Default or infer from context
+                        title=f"Analysis: {uploaded_file.name}" if uploaded_file else "Query Analysis",
+                        content=query.response
+                    )
+                    messages.info(request, "Document analysis saved to My Documents.")
+                except Exception as e:
+                    logger.error(f"Failed to auto-save generated document: {e}")
 
             messages.success(request, 'Query processed successfully!')
             return redirect('core:query_results', query_id=query.id)
@@ -137,6 +166,15 @@ def generate_document_view(request):
             logger.info(f"Generating document type: {document_type}")
             result = orchestrator.generate_document(input_data)
 
+            # Handle Missing Information Flow
+            if result.get('status') == 'NEEDS_MORE_INFO':
+                return render(request, 'core/additional_info.html', {
+                    'missing_fields': result.get('missing_fields'),
+                    'document_type': document_type,
+                    'query_id': query.id,
+                    'original_requirements': requirements
+                })
+
             if result.get('status') == 'SUCCESS' and result.get('generated_content'):
                 document = GeneratedDocument.objects.create(
                     query=query,
@@ -163,6 +201,68 @@ def generate_document_view(request):
             messages.error(request, f'Error: {str(e)}')
 
     return render(request, 'core/generate_document.html')
+
+
+def process_additional_info(request):
+    """Handle submission of missing document information"""
+    if request.method == 'POST':
+        try:
+            query_id = request.POST.get('query_id')
+            document_type = request.POST.get('document_type')
+            original_requirements = request.POST.get('original_requirements')
+            
+            # Collect all other fields as supplementary info
+            supplementary_info = {}
+            for key, value in request.POST.items():
+                if key not in ['csrfmiddlewaretoken', 'query_id', 'document_type', 'original_requirements']:
+                    supplementary_info[key] = value
+            
+            # Construct enhanced context
+            enhanced_context = f"Additional User Input:\n"
+            for k, v in supplementary_info.items():
+                enhanced_context += f"{k}: {v}\n"
+            
+            query = get_object_or_404(Query, id=query_id)
+            
+            # Re-run orchestrator with skip_completeness_check=True
+            orchestrator = AgentOrchestrator()
+            
+            input_data = {
+                'query': original_requirements,
+                'query_id': str(query.id),
+                'document_type': document_type,
+                'generate_document': True,
+                'context': enhanced_context,
+                'user_data': supplementary_info,
+                'skip_completeness_check': True # Skip loop
+            }
+            
+            logger.info(f"Resuming document generation for {query_id} with additional info")
+            result = orchestrator.generate_document(input_data)
+            
+            if result.get('status') == 'SUCCESS' and result.get('generated_content'):
+                document = GeneratedDocument.objects.create(
+                    query=query,
+                    template_type=document_type,
+                    title=f"{document_type} - {query.created_at.strftime('%Y-%m-%d')}",
+                    content=result['generated_content']
+                )
+
+                query.status = 'COMPLETED'
+                query.save(update_fields=['status'])
+                
+                messages.success(request, f'{document_type} completed successfully!')
+                return redirect('documents:detail', pk=document.id)
+            else:
+                messages.error(request, f"Generation failed: {result.get('error')}")
+                return redirect('core:generate_document')
+                
+        except Exception as e:
+            logger.error(f"Error processing additional info: {e}")
+            messages.error(request, "An error occurred while processing your input.")
+            return redirect('core:generate_document')
+            
+    return redirect('core:generate_document')
 
 
 def system_health(request):

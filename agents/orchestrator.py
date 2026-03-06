@@ -120,6 +120,23 @@ class AgentOrchestrator:
                     'error': f"Agent 1 failed: {agent1_result.get('error', 'Unknown error')}"
                 }
             
+            # Step 1.5: Check for missing information (if not explicitly skipped)
+            if not input_data.get('skip_completeness_check', False):
+                requirements_check = self.agent1.analyze_requirements(
+                    query=input_data.get('query'),
+                    document_type=input_data.get('document_type'),
+                    context=input_data.get('context', '')
+                )
+                
+                if not requirements_check.get('is_complete', True):
+                    logger.info(f"Document generation paused: Missing {len(requirements_check.get('missing_fields', []))} fields.")
+                    return {
+                        'status': 'NEEDS_MORE_INFO',
+                        'missing_fields': requirements_check.get('missing_fields', []),
+                        'agent1_result': agent1_result
+                    }
+
+            
             # Step 2: Agent 2 - Process with RAG
             logger.info("Executing Agent 2: Processing with RAG")
             agent2_input = {
